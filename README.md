@@ -132,6 +132,9 @@ If the three required variables are missing, the UI shows a setup notice and
 the API returns `503` with `error.code = "ai_not_configured"`. It does not
 pretend to analyse anything.
 
+See [docs/CLOUD_AI_SETUP.md](./docs/CLOUD_AI_SETUP.md) for exact configuration,
+provider requirements, verification commands, and troubleshooting.
+
 The provider must accept an OpenAI-style request:
 
 ```json
@@ -202,7 +205,7 @@ The Playwright suite runs in Chromium with a fake camera and verifies:
 Verified locally on 2026-12-11:
 
 ```text
-Unit:  Test Files  10 passed (10)
+Unit:  Test Files  11 passed (11)
        Tests       65 passed (65)
 
 E2E:   7 passed (54.8s)
@@ -284,6 +287,7 @@ public/
   sw.js             service worker
 tests/              Vitest unit/component suites
 e2e/                Playwright camera, language, and responsive tests
+docs/               cloud AI setup and operational notes
 playwright.config.ts
 vitest.config.mts
 ```
