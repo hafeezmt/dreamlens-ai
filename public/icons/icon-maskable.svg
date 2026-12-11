@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DreamLens AI">
+  <rect width="512" height="512" fill="#0b1526"/>
+  <g transform="translate(256 256) scale(0.68) translate(-256 -256)">
+    <circle cx="256" cy="256" r="188" fill="#101d33"/>
+    <path d="M112 256c44-74 100-111 144-111s100 37 144 111c-44 74-100 111-144 111s-100-37-144-111Z" fill="none" stroke="#8ab6ff" stroke-width="22" stroke-linejoin="round"/>
+    <circle cx="256" cy="256" r="58" fill="#8ab6ff"/>
+    <circle cx="278" cy="234" r="16" fill="#0b1526"/>
+    <path d="M96 350c26 26 58 40 96 42M320 392c38-2 70-16 96-42M104 404c40 30 92 46 152 46s112-16 152-46" fill="none" stroke="#2f6fe4" stroke-width="20" stroke-linecap="round"/>
+  </g>
+</svg>
