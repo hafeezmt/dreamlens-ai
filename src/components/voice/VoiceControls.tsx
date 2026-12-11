@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Square, Volume2 } from "lucide-react";
+import { Pause, Play, Square, Volume2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useSpeech } from "@/hooks/useSpeech";
@@ -66,9 +66,11 @@ export function VoiceControls({
 
   const message = !speech.supported
     ? t.voice.unsupported
-    : speech.speaking
-      ? t.voice.speaking
-      : speech.errorKey === "failed"
+    : speech.paused
+      ? t.voice.paused
+      : speech.speaking
+        ? t.voice.speaking
+        : speech.errorKey === "failed"
         ? t.voice.failed
         : !autoSpeak
           ? t.voice.autoSpeakOff
@@ -112,6 +114,27 @@ export function VoiceControls({
         >
           <Volume2 aria-hidden="true" className="size-5" />
           {t.voice.listen}
+        </Button>
+
+        <Button
+          variant="secondary"
+          size="lg"
+          className="flex-1"
+          onClick={() => {
+            if (speech.paused) {
+              speech.resume();
+            } else {
+              speech.pause();
+            }
+          }}
+          disabled={!speech.supported || !speech.speaking}
+        >
+          {speech.paused ? (
+            <Play aria-hidden="true" className="size-4" />
+          ) : (
+            <Pause aria-hidden="true" className="size-4" />
+          )}
+          {speech.paused ? t.voice.resume : t.voice.pause}
         </Button>
 
         <Button

@@ -158,8 +158,11 @@ export const en = {
   voice: {
     heading: "Listen",
     listen: "Listen to description",
+    pause: "Pause speaking",
+    resume: "Resume speaking",
     stop: "Stop speaking",
     speaking: "Speaking…",
+    paused: "Speech paused.",
     unsupported:
       "Speech playback is not supported in this browser. The description is still available as text.",
     noVoice:
@@ -456,8 +459,11 @@ export const ha: Dictionary = {
   voice: {
     heading: "Saurara",
     listen: "Saurari bayanin",
+    pause: "Dakatar da magana na ɗan lokaci",
+    resume: "Ci gaba da magana",
     stop: "Dakatar da magana",
     speaking: "Ana magana…",
+    paused: "An dakatar da magana na ɗan lokaci.",
     unsupported:
       "Wannan burauza ba ta goyi bayan karatun murya ba. Bayanin yana nan a matsayin rubutu.",
     noVoice:

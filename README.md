@@ -211,7 +211,7 @@ npm run build      # production build
 npm start          # production server
 npm run lint       # ESLint
 npm run typecheck  # TypeScript, no emit
-npm test           # Vitest suite (87 tests)
+npm test           # Vitest suite (92 tests)
 npm run test:watch # watch mode
 npm run test:e2e   # Playwright browser tests (builds and starts the app)
 npm run verify:local # download and verify pinned model hashes (about 237 MB)
@@ -240,8 +240,8 @@ The unit suite covers:
   wait, retake, and real provider labels;
 - canvas capture, scaling, encoding failures, permission denial, switching, and
   stream cleanup;
-- speech voice selection, speaking, stopping, auto-read preferences, and
-  unsupported browsers;
+- speech voice selection, speaking, pause/resume, stopping, auto-read
+  preferences, and unsupported browsers;
 - language switching, dictionary parity, and formatted messages;
 - API route success, missing configuration, invalid uploads, and provider errors;
 - an axe-core WCAG A/AA audit of the main view (colour contrast is excluded
@@ -264,7 +264,7 @@ Verified locally on 2026-12-11:
 Typecheck: passed
 Lint:      passed (0 errors)
 Unit:      Test Files 14 passed (14)
-           Tests      87 passed (87)
+           Tests      92 passed (92)
 Build:     passed
 E2E:       8 passed (33.2s)
 ```

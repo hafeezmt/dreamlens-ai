@@ -104,8 +104,11 @@ DREAMLENS_AI_MODEL=openrouter/free
 The selected model **must** list `image` in `architecture.input_modalities`.
 The server checks `/api/v1/models` and exposes the result through
 `/api/ai/status` as `cloudModelSupportsImages`; the UI shows a warning badge
-when the configured model appears to be text-only. A `null` result means the
-capability could not be confirmed, not that image input is supported.
+when the configured model appears to be text-only. `/api/analyze` repeats the
+check and refuses to send the image when the model declares text-only input. A
+`null` result means the capability could not be confirmed, not that image input
+is supported; the request is allowed through so a temporary catalogue outage
+does not disable a working vision model.
 
 `openrouter/free` is a routing alias whose availability and model mix can
 change. If it is unavailable, choose another model that lists image input. The

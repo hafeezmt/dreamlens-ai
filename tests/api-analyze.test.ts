@@ -98,6 +98,96 @@ describe("POST /api/analyze", () => {
     expect(payload.error.code).toBe("provider_error");
   });
 
+  it("maps an invalid API key to a safe provider error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ error: { message: "invalid key sk-secret" } }),
+            { status: 401, headers: { "Content-Type": "application/json" } },
+          ),
+      ),
+    );
+
+    const response = await POST(analyzeRequest());
+    const payload = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(payload.error.code).toBe("provider_error");
+    expect(JSON.stringify(payload)).not.toContain("sk-secret");
+  });
+
+  it("refuses an OpenRouter model that does not accept images", async () => {
+    vi.stubEnv("DREAMLENS_AI_BASE_URL", "https://openrouter.ai/api/v1");
+    vi.stubEnv("DREAMLENS_AI_MODEL", "text-only-test-model");
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      expect(String(input)).toBe("https://openrouter.ai/api/v1/models");
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "text-only-test-model",
+              architecture: { input_modalities: ["text"] },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(analyzeRequest());
+    const payload = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(payload.error.code).toBe("provider_error");
+    expect(payload.error.message).toMatch(/does not accept image input/i);
+    // The image must never be sent after the capability check fails.
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("sends the image to an OpenRouter model that accepts images", async () => {
+    vi.stubEnv("DREAMLENS_AI_BASE_URL", "https://openrouter.ai/api/v1");
+    vi.stubEnv("DREAMLENS_AI_MODEL", "vision-test-model");
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, _init?: RequestInit) => {
+        if (String(input) === "https://openrouter.ai/api/v1/models") {
+          return new Response(
+            JSON.stringify({
+              data: [
+                {
+                  id: "vision-test-model",
+                  architecture: { input_modalities: ["text", "image"] },
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "Wani kofa." } }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(analyzeRequest("image/jpeg", JPEG, "ha"));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.description).toBe("Wani kofa.");
+    const completion = fetchMock.mock.calls.find(
+      ([input]) => String(input) !== "https://openrouter.ai/api/v1/models",
+    );
+    expect(completion).toBeDefined();
+    const body = JSON.parse(String(completion?.[1]?.body));
+    expect(JSON.stringify(body)).toContain("data:image/jpeg;base64,");
+  });
+
   it("passes the selected language to the provider prompt", async () => {
     const fetchMock = vi.fn(
       async (_url: string, _init?: RequestInit) =>

@@ -28,6 +28,7 @@ export function useSpeech() {
   );
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [errorKey, setErrorKey] = useState<SpeechErrorKey>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
@@ -54,6 +55,32 @@ export function useSpeech() {
     window.speechSynthesis.cancel();
     utteranceRef.current = null;
     setSpeaking(false);
+    setPaused(false);
+  }, []);
+
+  const pause = useCallback(() => {
+    if (!isSpeechSynthesisSupported() || !utteranceRef.current) {
+      return;
+    }
+    // Some engines expose pause/resume but throw when nothing is queued.
+    try {
+      window.speechSynthesis.pause();
+      setPaused(true);
+    } catch {
+      setErrorKey("failed");
+    }
+  }, []);
+
+  const resume = useCallback(() => {
+    if (!isSpeechSynthesisSupported()) {
+      return;
+    }
+    try {
+      window.speechSynthesis.resume();
+      setPaused(false);
+    } catch {
+      setErrorKey("failed");
+    }
   }, []);
 
   const speak = useCallback(
@@ -82,14 +109,17 @@ export function useSpeech() {
 
       utterance.onstart = () => {
         setSpeaking(true);
+        setPaused(false);
         setErrorKey(null);
       };
       utterance.onend = () => {
         setSpeaking(false);
+        setPaused(false);
         utteranceRef.current = null;
       };
       utterance.onerror = (event) => {
         setSpeaking(false);
+        setPaused(false);
         utteranceRef.current = null;
         // Cancellation is a normal user action, not an error.
         if (
@@ -104,6 +134,7 @@ export function useSpeech() {
       // Chrome occasionally pauses synthesis after a previous cancel.
       synth.resume();
       synth.speak(utterance);
+      setPaused(false);
       setErrorKey(null);
 
       return { ok: true, usedMatchingVoice: voice !== null };
@@ -115,8 +146,11 @@ export function useSpeech() {
     supported,
     voices,
     speaking,
+    paused,
     errorKey,
     speak,
+    pause,
+    resume,
     stop,
   };
 }

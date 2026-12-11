@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 
 import {
   createCloudProvider,
+  isOpenRouterBaseUrl,
   readCloudProviderConfig,
 } from "@/lib/ai/cloud-provider";
+import { checkOpenRouterModelSupportsImages } from "@/lib/ai/openrouter";
 import { AIError, toAIError } from "@/lib/ai/types";
 import { isLanguage, DEFAULT_LANGUAGE } from "@/lib/i18n/types";
 import { MAX_IMAGE_BYTES, validateImage } from "@/lib/validation/image";
@@ -13,8 +15,9 @@ export const maxDuration = 60;
 const FORM_OVERHEAD_BYTES = 512 * 1024;
 
 export async function POST(request: Request) {
-  const provider = createCloudProvider(readCloudProviderConfig());
-  if (!provider) {
+  const config = readCloudProviderConfig();
+  const provider = createCloudProvider(config);
+  if (!provider || !config) {
     return errorResponse(
       new AIError(
         "ai_not_configured",
@@ -74,6 +77,21 @@ export async function POST(request: Request) {
     return errorResponse(
       new AIError(validation.code as AIError["code"], validation.message),
     );
+  }
+
+  if (isOpenRouterBaseUrl(config.baseUrl)) {
+    // Never send an image to a model that has declared itself text-only. An
+    // unknown result (catalogue unreachable) is allowed through so a temporary
+    // outage of the catalogue does not disable a working vision model.
+    const supportsImages = await checkOpenRouterModelSupportsImages(config);
+    if (supportsImages === false) {
+      return errorResponse(
+        new AIError(
+          "provider_error",
+          "The configured AI model does not accept image input. Choose a vision-capable model.",
+        ),
+      );
+    }
   }
 
   try {

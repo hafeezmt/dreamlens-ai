@@ -55,16 +55,20 @@ describe("voice selection", () => {
 describe("useSpeech", () => {
   const speak = vi.fn();
   const cancel = vi.fn();
+  const pause = vi.fn();
+  const resume = vi.fn();
   const synth = {
     speak,
     cancel,
-    resume: vi.fn(),
+    pause,
+    resume,
     getVoices: () => voices,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   };
 
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,
@@ -108,13 +112,45 @@ describe("useSpeech", () => {
     expect(outcome).toEqual({ ok: true, usedMatchingVoice: false });
   });
 
-  it("stops speech on request", () => {
+  it("pauses and resumes speech", () => {
     const { result } = renderHook(() => useSpeech());
+
+    act(() => {
+      result.current.speak("A red door.", "en");
+    });
+    act(() => {
+      result.current.pause();
+    });
+    expect(pause).toHaveBeenCalled();
+    expect(result.current.paused).toBe(true);
+
+    act(() => {
+      result.current.resume();
+    });
+    expect(resume).toHaveBeenCalled();
+    expect(result.current.paused).toBe(false);
+  });
+
+  it("does not pause when nothing is being spoken", () => {
+    const { result } = renderHook(() => useSpeech());
+    act(() => {
+      result.current.pause();
+    });
+    expect(pause).not.toHaveBeenCalled();
+  });
+
+  it("stops speech on request and clears the paused state", () => {
+    const { result } = renderHook(() => useSpeech());
+    act(() => {
+      result.current.speak("A red door.", "en");
+      result.current.pause();
+    });
     act(() => {
       result.current.stop();
     });
     expect(cancel).toHaveBeenCalled();
     expect(result.current.speaking).toBe(false);
+    expect(result.current.paused).toBe(false);
   });
 
   it("reports unsupported speech instead of throwing", () => {
