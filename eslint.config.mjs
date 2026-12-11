@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated before dev/build; vendored ONNX Runtime Web assets.
+    "public/ort/**",
   ]),
 ]);
 

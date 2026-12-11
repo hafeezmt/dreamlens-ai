@@ -19,10 +19,15 @@ function analysis(provider: "cloud" | "local"): AIAnalysis {
   };
 }
 
-function localStub(available: boolean) {
+function localStub(
+  available: boolean,
+  installed = available,
+) {
   return {
     mode: "local" as const,
     isAvailable: () => available,
+    isInstalled: () => installed,
+    ensureReady: vi.fn(async () => undefined),
     analyze: vi.fn(async () => analysis("local")),
   };
 }
@@ -60,6 +65,36 @@ describe("AIOrchestrator", () => {
       provider: "local",
     });
     expect(cloud).not.toHaveBeenCalled();
+  });
+
+  it("loads an installed but not-yet-ready local model on demand", async () => {
+    const local = localStub(false, true);
+    const orchestrator = new AIOrchestrator({
+      cloudConfigured: false,
+      isOnline: () => true,
+      analyzeCloud: vi.fn(),
+      localProvider: local,
+    });
+
+    await expect(orchestrator.analyze(input)).resolves.toMatchObject({
+      provider: "local",
+    });
+    expect(local.ensureReady).toHaveBeenCalledOnce();
+    expect(local.analyze).toHaveBeenCalledOnce();
+    expect(orchestrator.getActiveMode()).toBe("local");
+  });
+
+  it("reports the provider it actually chose", async () => {
+    const onProvider = vi.fn();
+    const orchestrator = new AIOrchestrator({
+      cloudConfigured: false,
+      isOnline: () => true,
+      analyzeCloud: vi.fn(),
+      localProvider: localStub(true),
+    });
+
+    await orchestrator.analyze(input, { onProvider });
+    expect(onProvider).toHaveBeenCalledWith("local");
   });
 
   it("reports a clear error when nothing is configured", async () => {

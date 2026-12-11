@@ -11,11 +11,16 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { AnalysisResult, type AnalysisState } from "@/components/assistant/AnalysisResult";
-import { CameraPanel } from "@/components/camera/CameraPanel";
+import {
+  AnalysisResult,
+  type AnalysisState,
+} from "@/components/assistant/AnalysisResult";
+import { CameraPanel, type CaptureOptions } from "@/components/camera/CameraPanel";
+import { LocalModelPanel } from "@/components/local-model/LocalModelPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useLocalModel } from "@/hooks/useLocalModel";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { AIOrchestrator } from "@/lib/ai/ai-orchestrator";
 import { analyzeImageViaCloud } from "@/lib/ai/cloud-client";
@@ -24,6 +29,7 @@ import {
   isAIError,
   type AIAnalysis,
   type AIErrorCode,
+  type ProviderMode,
 } from "@/lib/ai/types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { errorMessageKey } from "@/lib/i18n/error-messages";
@@ -35,20 +41,31 @@ interface Photo {
 
 interface AIStatusResponse {
   cloudConfigured?: boolean;
+  cloudModelSupportsImages?: boolean | null;
 }
 
 export function Assistant() {
   const { t, language } = useLanguage();
   const online = useOnlineStatus();
+  const local = useLocalModel();
   const [cloudConfigured, setCloudConfigured] = useState<boolean | null>(null);
-  const [localStatus] = useState(() => localProvider.getStatus());
+  const [cloudSupportsImages, setCloudSupportsImages] = useState<
+    boolean | null
+  >(null);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
   const [analysisState, setAnalysisState] = useState<AnalysisState>("idle");
+  const [activeProvider, setActiveProvider] = useState<ProviderMode | null>(
+    null,
+  );
   const [errorCode, setErrorCode] = useState<AIErrorCode | null>(null);
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState<number | null>(
+    null,
+  );
   const [announcement, setAnnouncement] = useState("");
   const photoRef = useRef<Photo | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const analysingRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +73,11 @@ export function Assistant() {
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: AIStatusResponse | null) => {
         setCloudConfigured(payload?.cloudConfigured === true);
+        setCloudSupportsImages(
+          typeof payload?.cloudModelSupportsImages === "boolean"
+            ? payload.cloudModelSupportsImages
+            : null,
+        );
       })
       .catch(() => {
         setCloudConfigured(null);
@@ -72,92 +94,147 @@ export function Assistant() {
     };
   }, []);
 
-  const handleCapture = useCallback(
-    (blob: Blob) => {
-      if (photoRef.current) {
-        URL.revokeObjectURL(photoRef.current.url);
+  const replacePhoto = useCallback((blob: Blob) => {
+    if (photoRef.current) {
+      URL.revokeObjectURL(photoRef.current.url);
+    }
+    const next = { blob, url: URL.createObjectURL(blob) };
+    photoRef.current = next;
+    setPhoto(next);
+  }, []);
+
+  const analyzeBlob = useCallback(
+    async (blob: Blob): Promise<boolean> => {
+      if (analysingRef.current) {
+        return false;
       }
-      const next = { blob, url: URL.createObjectURL(blob) };
-      photoRef.current = next;
-      setPhoto(next);
+      analysingRef.current = true;
+
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      setAnalysisState("loading");
+      setActiveProvider(null);
       setAnalysis(null);
       setErrorCode(null);
-      setAnalysisState("idle");
-      setAnnouncement(t.camera.captured);
+      setRetryAfterSeconds(null);
+      setAnnouncement(t.status.analysing);
+
+      const orchestrator = new AIOrchestrator({
+        cloudConfigured: cloudConfigured !== false,
+        isOnline: () => navigator.onLine,
+        analyzeCloud: (input) => analyzeImageViaCloud(input),
+        localProvider,
+      });
+
+      try {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        const result = await orchestrator.analyze(
+          {
+            image: {
+              bytes,
+              mimeType: blob.type || "image/jpeg",
+              fileName: "dreamlens-capture.jpg",
+            },
+            language,
+          },
+          {
+            signal: controller.signal,
+            onProvider: (provider) => {
+              if (!controller.signal.aborted) {
+                setActiveProvider(provider);
+              }
+            },
+          },
+        );
+
+        if (controller.signal.aborted) {
+          return false;
+        }
+
+        setActiveProvider(result.provider);
+        setAnalysis(result);
+        setAnalysisState("success");
+        setAnnouncement(t.analysis.resultAnnouncement);
+        return true;
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return false;
+        }
+        const code = isAIError(error) ? error.code : "unknown";
+        setErrorCode(code);
+        setRetryAfterSeconds(
+          isAIError(error) ? (error.retryAfterSeconds ?? null) : null,
+        );
+        setActiveProvider(null);
+        setAnalysisState("error");
+        setAnnouncement(t.errors[errorMessageKey(code)]);
+        return false;
+      } finally {
+        analysingRef.current = false;
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+        }
+      }
     },
-    [t],
+    [cloudConfigured, language, t],
+  );
+
+  const handleCapture = useCallback(
+    async (blob: Blob, options: CaptureOptions = {}) => {
+      if (!options.continuous) {
+        replacePhoto(blob);
+        setAnnouncement(t.camera.captured);
+      }
+      return analyzeBlob(blob);
+    },
+    [analyzeBlob, replacePhoto, t],
   );
 
   const handleRetake = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
+    analysingRef.current = false;
     if (photoRef.current) {
       URL.revokeObjectURL(photoRef.current.url);
     }
     photoRef.current = null;
     setPhoto(null);
     setAnalysis(null);
+    setActiveProvider(null);
     setErrorCode(null);
+    setRetryAfterSeconds(null);
     setAnalysisState("idle");
     setAnnouncement(t.camera.stopped);
   }, [t]);
 
   const runAnalysis = useCallback(async () => {
     const current = photoRef.current;
-    if (!current || analysisState === "loading") {
-      return;
-    }
-
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setAnalysisState("loading");
-    setAnalysis(null);
-    setErrorCode(null);
-    setAnnouncement(t.status.analysing);
-
-    const orchestrator = new AIOrchestrator({
-      cloudConfigured: cloudConfigured !== false,
-      isOnline: () => navigator.onLine,
-      analyzeCloud: (input) => analyzeImageViaCloud(input),
-      localProvider,
-    });
-
-    try {
-      const bytes = new Uint8Array(await current.blob.arrayBuffer());
-      const result = await orchestrator.analyze(
-        {
-          image: {
-            bytes,
-            mimeType: current.blob.type || "image/jpeg",
-            fileName: "dreamlens-capture.jpg",
-          },
-          language,
-        },
-        { signal: controller.signal },
-      );
-
-      if (controller.signal.aborted) {
-        return;
-      }
-
-      setAnalysis(result);
-      setAnalysisState("success");
-      setAnnouncement(t.analysis.resultAnnouncement);
-    } catch (error) {
-      if (controller.signal.aborted) {
-        return;
-      }
-      const code = isAIError(error) ? error.code : "unknown";
-      setErrorCode(code);
-      setAnalysisState("error");
-      setAnnouncement(t.errors[errorMessageKey(code)]);
-    }
-  }, [analysisState, cloudConfigured, language, t]);
+    if (!current) return;
+    await analyzeBlob(current.blob);
+  }, [analyzeBlob]);
 
   const showSetupNotice =
-    cloudConfigured === false && localStatus.state !== "ready";
+    cloudConfigured === false && !local.status.installed;
+  const localReady =
+    local.status.state === "ready" || local.status.state === "installed";
+
+  const processingMessage =
+    analysisState !== "loading"
+      ? null
+      : activeProvider === "cloud"
+        ? t.photo.cloudProcessing
+        : activeProvider === "local"
+          ? t.photo.localProcessing
+          : t.photo.choosingProvider;
+
+  const photoTitle =
+    analysisState === "success"
+      ? t.photo.successTitle
+      : analysisState === "error"
+        ? t.photo.errorTitle
+        : t.photo.readyTitle;
 
   return (
     <section
@@ -180,14 +257,34 @@ export function Assistant() {
           <Badge tone={cloudConfigured ? "accent" : "warning"}>
             <Cloud aria-hidden="true" className="size-3.5" />
             {cloudConfigured
-              ? t.status.cloudAvailable
+              ? cloudSupportsImages === false
+                ? t.status.cloudModelUnsupported
+                : t.status.cloudAvailable
               : t.status.cloudUnavailable}
           </Badge>
         )}
-        {localStatus.state === "ready" && (
+        {local.status.state === "ready" && (
           <Badge tone="success">
             <Cpu aria-hidden="true" className="size-3.5" />
             {t.status.localAvailable}
+          </Badge>
+        )}
+        {local.status.state === "installed" && (
+          <Badge tone="accent">
+            <Cpu aria-hidden="true" className="size-3.5" />
+            {t.status.localInstalled}
+          </Badge>
+        )}
+        {local.status.state === "loading" && (
+          <Badge tone="accent">
+            <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+            {t.status.localLoading}
+          </Badge>
+        )}
+        {local.status.state === "unsupported" && (
+          <Badge tone="warning">
+            <Cpu aria-hidden="true" className="size-3.5" />
+            {t.status.localUnsupported}
           </Badge>
         )}
       </div>
@@ -215,7 +312,7 @@ export function Assistant() {
               {t.camera.heading}
             </h2>
             <Badge tone={photo ? "success" : "neutral"}>
-              {photo ? t.photo.readyTitle : t.status.cameraOff}
+              {photo ? photoTitle : t.status.cameraOff}
             </Badge>
           </CardHeader>
           <CardContent>
@@ -231,12 +328,30 @@ export function Assistant() {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-fg">
-                    {t.photo.readyTitle}
+                    {photoTitle}
                   </h3>
                   <p className="mt-1 text-base text-muted">
-                    {t.photo.readyText}
+                    {analysisState === "success"
+                      ? t.photo.describedText
+                      : analysisState === "error"
+                        ? t.photo.errorText
+                        : t.photo.readyText}
                   </p>
                 </div>
+
+                {processingMessage && (
+                  <p
+                    role="status"
+                    className="flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-medium text-fg"
+                  >
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 animate-spin text-accent"
+                    />
+                    {processingMessage}
+                  </p>
+                )}
+
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Button
                     size="lg"
@@ -271,7 +386,7 @@ export function Assistant() {
                 <p className="text-sm text-muted">{t.photo.privacyNotice}</p>
               </div>
             ) : (
-              <CameraPanel onCapture={handleCapture} />
+              <CameraPanel onCapture={handleCapture} busy={analysisState === "loading"} />
             )}
           </CardContent>
         </Card>
@@ -279,12 +394,24 @@ export function Assistant() {
         <AnalysisResult
           state={analysisState}
           analysis={analysis}
+          provider={activeProvider}
           errorCode={errorCode}
+          retryAfterSeconds={retryAfterSeconds}
           onRetry={() => {
             void runAnalysis();
           }}
         />
       </div>
+
+      <div className="mt-6">
+        <LocalModelPanel />
+      </div>
+
+      {!online && !localReady && (
+        <p className="mt-5 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-warn">
+          {t.analysis.offlineNotice}
+        </p>
+      )}
     </section>
   );
 }

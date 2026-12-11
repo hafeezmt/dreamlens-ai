@@ -12,6 +12,10 @@ export const en = {
     languageName: "English",
     switchLanguage: "Interface language",
   },
+  common: {
+    cancel: "Cancel",
+    close: "Close",
+  },
   brand: {
     name: "DreamLens AI",
     tagline: "See the world through sound.",
@@ -39,6 +43,10 @@ export const en = {
     cloudUnavailable: "Cloud AI is not configured",
     localAvailable: "On-device AI is ready",
     localUnavailable: "On-device AI is unavailable",
+    localInstalled: "On-device model installed",
+    localLoading: "Loading on-device model…",
+    localUnsupported: "On-device AI is not supported here",
+    cloudModelUnsupported: "Cloud model may not accept images",
     analysing: "Analysing image…",
     analysed: "Description ready",
     caption: "Current status",
@@ -49,6 +57,11 @@ export const en = {
     starting: "Starting camera…",
     stop: "Stop camera",
     capture: "Capture photo",
+    describe: "Describe What I See",
+    describeHint:
+      "Captures the current view and starts describing it immediately.",
+    describing: "Describing…",
+    capturing: "Capturing…",
     switch: "Switch camera",
     previewLabel: "Live camera preview",
     photoLabel: "Captured photo",
@@ -62,34 +75,84 @@ export const en = {
     inUse: "The camera is being used by another app. Close it and try again.",
     cameraError: "The camera could not be started. Please try again.",
     captureFailed: "The photo could not be captured. Please try again.",
-    captured: "Photo captured. You can now analyse it.",
+    captured: "Photo captured. Analysing it now.",
     stopped: "Camera stopped.",
     switchUnavailable: "This device has only one camera.",
+    continuousTitle: "Continuous scanning",
+    continuousHint:
+      "Use this only if you want DreamLens to look again at regular intervals.",
+    continuousEnable: "Enable continuous scanning",
+    continuousStart: "Start continuous scanning",
+    continuousPause: "Pause scanning",
+    continuousResume: "Resume scanning",
+    continuousStop: "Stop scanning",
+    continuousRunning:
+      "Continuous scanning is on. A new photo is captured every {seconds} seconds.",
+    continuousPaused: "Continuous scanning is paused.",
+    continuousEvery: "Scan every",
+    continuousSeconds: "{seconds} seconds",
+    continuousDisclosure:
+      "Each scan captures a new photo. When cloud AI is configured, every scan is uploaded to it. Press Stop at any time.",
+    continuousLimit:
+      "Continuous scanning stops automatically after {count} scans.",
+    continuousCount: "Scans completed: {count}",
+    continuousStarted: "Continuous scanning started.",
+    continuousStopped: "Continuous scanning stopped.",
+    continuousError:
+      "Continuous scanning paused because a scan failed. Check the message and try again.",
   },
   photo: {
-    readyTitle: "Photo ready",
-    readyText: "Analyse this photo to hear a description of the scene.",
-    analyse: "Analyse image",
-    analysing: "Analysing…",
+    readyTitle: "Describing your photo",
+    readyText:
+      "DreamLens is describing this photo now. If it is unclear, retake it and try again.",
+    successTitle: "Photo described",
+    describedText:
+      "The description is ready. Listen to it or read it, then retake the photo if the view has changed.",
+    errorTitle: "Photo not described",
+    errorText:
+      "No description was produced. Check the message, then try again or retake the photo.",
+    analyse: "Describe again",
+    analysing: "Describing…",
     retake: "Retake photo",
     clear: "Clear photo",
     privacyNotice:
-      "When you choose Analyse image, this photo is sent to the configured cloud AI service for processing. DreamLens does not store it.",
+      "When cloud AI is used, this photo is sent to the configured cloud service. When the on-device model is used, the photo stays on this device. DreamLens does not store it.",
+    cloudProcessing:
+      "Sending this photo to the configured cloud AI service…",
+    localProcessing:
+      "Processing this photo on this device. The photo is not uploaded.",
+    choosingProvider: "Choosing the best available AI provider…",
   },
   analysis: {
     heading: "AI description",
     emptyTitle: "No description yet",
     emptyText:
-      "Capture a photo, then choose Analyse image. The description will appear here as text and can be read aloud.",
+      "Start the camera and press Describe What I See. The description will appear here as text, and can be read aloud automatically.",
     loadingTitle: "Analysing your photo",
     loadingText: "This can take a few seconds. Please wait.",
+    loadingCloudTitle: "Cloud AI is describing your photo",
+    loadingCloudText:
+      "The photo is being sent to the configured cloud AI service. This can take a few seconds.",
+    loadingLocalTitle: "On-device AI is describing your photo",
+    loadingLocalText:
+      "The photo is being processed on this device. Nothing is uploaded, and this can take longer than cloud AI.",
+    loadingChoosingTitle: "Choosing an AI provider",
+    loadingChoosingText: "DreamLens is checking what is available on this device.",
     errorTitle: "The image could not be analysed",
     providerCloud: "Cloud AI",
     providerLocal: "On-device AI",
     providerNone: "Not analysed",
+    providerLabel: "Provider",
+    modelLabel: "Model",
     languageLabel: "Description language",
+    localEnglishOnly:
+      "The on-device model is English-only, so this description is in English. Install cloud AI for Hausa descriptions.",
+    localNotice: "This description was generated on this device.",
+    cloudNotice:
+      "This description was generated by the configured cloud AI service.",
+    retryAfter: "Try again in {seconds} seconds.",
     offlineNotice:
-      "You are offline, so cloud analysis is unavailable. On-device analysis only works when a model has been installed on this device.",
+      "You are offline, so cloud analysis is unavailable. On-device analysis works only when the model has been installed on this device.",
     resultAnnouncement: "Description ready.",
   },
   voice: {
@@ -103,6 +166,11 @@ export const en = {
       "A {language} voice is not installed on this device. The description will be read with the default voice.",
     stopped: "Speech stopped.",
     failed: "Speech could not be played. The description is still available as text.",
+    autoSpeak: "Read new descriptions aloud automatically",
+    autoSpeakHint:
+      "When enabled, each new description is spoken as soon as it is ready.",
+    autoSpeakOn: "Automatic reading is on.",
+    autoSpeakOff: "Automatic reading is off.",
   },
   language: {
     label: "Language",
@@ -113,8 +181,76 @@ export const en = {
     cloudMissing:
       "Cloud analysis is not configured on this deployment. The site owner must set DREAMLENS_AI_BASE_URL, DREAMLENS_AI_API_KEY, and DREAMLENS_AI_MODEL.",
     localMissing:
-      "On-device analysis is not available because no local model is installed.",
+      "On-device analysis is not installed yet. Open the on-device AI panel below to download the model once.",
     notOwner: "If you are not the site owner, please contact the person who set up this app.",
+  },
+  localModel: {
+    heading: "On-device AI (optional)",
+    intro:
+      "Download a small vision model once to describe photos without internet. It runs entirely on this device and never sends the photo to a server.",
+    sizeLabel: "Download size",
+    sizeValue: "About {size}",
+    modelLabel: "Model",
+    languageLabel: "Description language",
+    languagesValue: "English only",
+    licenseLabel: "License",
+    ramLabel: "Recommended memory",
+    ramValue: "At least 4 GB (6 GB recommended)",
+    storageLabel: "Free storage",
+    storageUnknown: "Storage availability could not be checked.",
+    downloadSource:
+      "Downloaded from Hugging Face (huggingface.co) and verified on this device.",
+    noAutoDownload: "Nothing is downloaded until you press Install.",
+    statusChecking: "Checking installation…",
+    statusNotInstalled: "Not installed.",
+    statusInstalling: "Downloading and verifying the model…",
+    statusVerifying: "Verifying the downloaded files…",
+    statusInstalled:
+      "Installed and verified. It loads when you describe a photo offline.",
+    statusLoading:
+      "Loading the model into memory. The first load can take a minute.",
+    statusReady: "Ready for offline descriptions in English.",
+    statusUnsupported: "This browser cannot run the on-device model.",
+    statusError: "The on-device model is unavailable.",
+    install: "Install on-device model",
+    installing: "Installing…",
+    cancel: "Cancel download",
+    remove: "Remove model",
+    removeConfirm: "Remove the on-device model and free its storage?",
+    removed: "On-device model removed.",
+    prepare: "Load and prepare",
+    preparing: "Preparing…",
+    verify: "Verify files",
+    verifying: "Verifying…",
+    verified: "All model files passed verification.",
+    verificationFailed:
+      "Some model files failed verification. Remove and reinstall the model.",
+    progressLabel: "Model download progress",
+    fileLabel: "File",
+    bytesLabel: "{loaded} of {total}",
+    englishOnly:
+      "The on-device model describes images in English only. Hausa descriptions need cloud AI.",
+    deviceWarning: "This device may be too limited for on-device AI: {reason}",
+    docs: "Read the local AI setup guide",
+    offlineReady: "Offline descriptions are available.",
+    errors: {
+      unsupported: "This browser cannot run the on-device model.",
+      device_unsupported:
+        "This device does not meet the minimum requirements for on-device AI.",
+      insufficient_storage:
+        "There is not enough free storage to install the model. Free some space and try again.",
+      missing_runtime_assets:
+        "The on-device runtime files are missing. Rebuild or reinstall the app, then try again.",
+      network_error:
+        "The model download was interrupted. Check your connection and try again.",
+      integrity_failed:
+        "A downloaded file failed its security check. Please remove the model and try again.",
+      storage_error:
+        "The browser could not use its storage for the model. Check that storage is allowed and try again.",
+      cancelled: "Download cancelled.",
+      local_model_error:
+        "The on-device model could not be loaded. Please try again.",
+    },
   },
   errors: {
     ai_not_configured:
@@ -133,26 +269,31 @@ export const en = {
     invalid_image:
       "The selected file is not a valid image. Choose a different photo.",
     local_unavailable:
-      "On-device analysis is not available on this device. No image description was produced.",
-    local_loading: "The on-device model is still loading. Please wait and try again.",
+      "On-device analysis is not installed on this device. No image description was produced. Install the model once from the on-device AI panel, or use cloud analysis.",
+    local_loading:
+      "The on-device model is still loading. Please wait and try again.",
     local_model_error:
-      "The on-device model could not be loaded. Please try again or use cloud analysis.",
+      "The on-device model could not be loaded. Please try again, reinstall the model, or use cloud analysis.",
     unknown: "Something went wrong and no description was produced. Please try again.",
   },
   how: {
     heading: "How it works",
     intro: "Three steps, with your privacy in mind.",
-    step1Title: "Point and capture",
-    step1Text: "Start the camera and capture what is around you, or use a photo you already have.",
-    step2Title: "Analyse",
+    step1Title: "Point and describe",
+    step1Text:
+      "Start the camera, then press Describe What I See. DreamLens captures the view and starts analysing immediately.",
+    step2Title: "Cloud or on-device",
     step2Text:
-      "DreamLens sends the photo to the configured cloud AI service, or uses an installed on-device model when you are offline.",
+      "DreamLens uses the configured cloud AI service when online. If you install the optional on-device model, descriptions can also run without internet.",
     step3Title: "Listen",
-    step3Text: "Hear a short, practical description in English or Hausa, and read it on screen.",
+    step3Text:
+      "Hear a short, practical description in English or Hausa, and read it on screen. The on-device model speaks English only.",
   },
   privacy: {
     heading: "Privacy and safety",
-    body: "Photos are only uploaded after you press Analyse image, and only to the AI provider configured by the site owner. DreamLens does not keep copies of your photos, and the app does not use analytics or advertising trackers.",
+    body: "Photos are only uploaded after you press Describe What I See or start continuous scanning, and only to the AI provider configured by the site owner. DreamLens does not keep copies of your photos, and the app does not use analytics or advertising trackers.",
+    localBody:
+      "When the on-device model is used, the photo is processed inside your browser and is not uploaded.",
     limitations:
       "AI descriptions can be incomplete, inaccurate, or out of date. Never use DreamLens as a substitute for safe navigation, obstacle detection, or emergency guidance.",
   },
@@ -169,6 +310,10 @@ export const ha: Dictionary = {
   meta: {
     languageName: "Hausa",
     switchLanguage: "Harshen shafi",
+  },
+  common: {
+    cancel: "Soke",
+    close: "Rufe",
   },
   brand: {
     name: "DreamLens AI",
@@ -197,6 +342,10 @@ export const ha: Dictionary = {
     cloudUnavailable: "Ba a saita AI na girgije ba",
     localAvailable: "AI na na'ura a shirye",
     localUnavailable: "AI na na'ura ba ya samuwa",
+    localInstalled: "An shigar da samfurin na'ura",
+    localLoading: "Ana loda samfurin na'ura…",
+    localUnsupported: "Ba a goyi bayan AI na na'ura a nan ba",
+    cloudModelUnsupported: "Wataƙila samfurin girgije ba ya karɓar hotuna",
     analysing: "Ana nazarin hoto…",
     analysed: "Bayanin ya shirya",
     caption: "Yanayin yanzu",
@@ -207,6 +356,11 @@ export const ha: Dictionary = {
     starting: "Ana kunna kamara…",
     stop: "Dakatar da kamara",
     capture: "Ɗauki hoto",
+    describe: "Bayyana Abin da Nake Gani",
+    describeHint:
+      "Yana ɗaukar abin da ke gaban kamara kuma nan take ya fara bayyana shi.",
+    describing: "Ana bayyanawa…",
+    capturing: "Ana ɗaukar hoto…",
     switch: "Canja kamara",
     previewLabel: "Kallon kai tsaye na kamara",
     photoLabel: "Hoton da aka ɗauka",
@@ -220,34 +374,83 @@ export const ha: Dictionary = {
     inUse: "Wata manhaja tana amfani da kamara. Rufe ta sannan sake gwadawa.",
     cameraError: "Ba a iya kunna kamara ba. Sake gwadawa.",
     captureFailed: "Ba a iya ɗaukar hoton ba. Sake gwadawa.",
-    captured: "An ɗauki hoto. Yanzu za ka iya nazarin sa.",
+    captured: "An ɗauki hoto. Ana nazarin sa yanzu.",
     stopped: "An dakatar da kamara.",
     switchUnavailable: "Wannan na'urar tana da kamara ɗaya kawai.",
+    continuousTitle: "Ci gaba da dubawa",
+    continuousHint:
+      "Yi amfani da wannan kawai idan kana so DreamLens ya sake dubawa a tazara.",
+    continuousEnable: "Kunna ci gaba da dubawa",
+    continuousStart: "Fara ci gaba da dubawa",
+    continuousPause: "Dakatar da dubawa",
+    continuousResume: "Sake ci gaba da dubawa",
+    continuousStop: "Tsayar da dubawa",
+    continuousRunning:
+      "Ci gaba da dubawa yana kunne. Ana ɗaukar sabon hoto duk bayan daƙiƙa {seconds}.",
+    continuousPaused: "An dakatar da ci gaba da dubawa.",
+    continuousEvery: "Duba kowace",
+    continuousSeconds: "daƙiƙa {seconds}",
+    continuousDisclosure:
+      "Kowane dubawa yana ɗaukar sabon hoto. Idan an saita AI na girgije, ana aika kowane hoto zuwa gare shi. Danna Tsayar a kowane lokaci.",
+    continuousLimit:
+      "Ci gaba da dubawa yana tsayawa kai tsaye bayan dubawa {count}.",
+    continuousCount: "Dubawa da aka kammala: {count}",
+    continuousStarted: "An fara ci gaba da dubawa.",
+    continuousStopped: "An tsayar da ci gaba da dubawa.",
+    continuousError:
+      "An dakatar da ci gaba da dubawa saboda dubawa ya kasa. Duba saƙon sannan sake gwadawa.",
   },
   photo: {
-    readyTitle: "Hoto ya shirya",
-    readyText: "Nazari wannan hoton don jin bayanin wurin.",
-    analyse: "Yi nazarin hoto",
-    analysing: "Ana nazari…",
+    readyTitle: "Ana bayyana hotonka",
+    readyText:
+      "DreamLens yana bayyana wannan hoton yanzu. Idan bai bayyana ba, sake ɗauka sannan sake gwadawa.",
+    successTitle: "An bayyana hoton",
+    describedText:
+      "Bayanin ya shirya. Saurara ko karanta shi, sannan sake ɗaukar hoto idan yanayin ya canza.",
+    errorTitle: "Ba a bayyana hoton ba",
+    errorText:
+      "Ba a samar da bayani ba. Duba saƙon, sannan sake gwadawa ko sake ɗaukar hoto.",
+    analyse: "Sake bayyanawa",
+    analysing: "Ana bayyanawa…",
     retake: "Sake ɗaukar hoto",
     clear: "Share hoto",
     privacyNotice:
-      "Idan ka zaɓi nazarin hoto, ana aika hoton zuwa AI na girgije da aka saita. DreamLens ba ya adana shi.",
+      "Idan an yi amfani da AI na girgije, ana aika wannan hoton zuwa AI ɗin da aka saita. Idan an yi amfani da samfurin na'ura, hoton yana kasancewa a wannan na'urar. DreamLens ba ya adana shi.",
+    cloudProcessing: "Ana aika wannan hoton zuwa AI na girgije da aka saita…",
+    localProcessing:
+      "Ana nazarin wannan hoton a wannan na'urar. Ba a aika shi ko'ina.",
+    choosingProvider: "Ana zaɓar AI mafi dacewa da ke akwai…",
   },
   analysis: {
     heading: "Bayanin AI",
     emptyTitle: "Babu bayani tukuna",
     emptyText:
-      "Ɗauki hoto, sannan zaɓi nazarin hoto. Bayanin zai bayyana a nan a matsayin rubutu kuma ana iya karanta shi da murya.",
+      "Fara kamara sannan danna Bayyana Abin da Nake Gani. Bayanin zai bayyana a nan a matsayin rubutu, kuma ana iya karanta shi da murya kai tsaye.",
     loadingTitle: "Ana nazarin hotonka",
     loadingText: "Wannan na iya ɗaukar ƴan daƙiƙa. Don Allah jira.",
+    loadingCloudTitle: "AI na girgije yana bayyana hotonka",
+    loadingCloudText:
+      "Ana aika hoton zuwa AI na girgije da aka saita. Wannan na iya ɗaukar ƴan daƙiƙa.",
+    loadingLocalTitle: "AI na na'ura yana bayyana hotonka",
+    loadingLocalText:
+      "Ana nazarin hoton a wannan na'urar. Ba a aika shi ko'ina, kuma yana iya ɗaukar lokaci fiye da AI na girgije.",
+    loadingChoosingTitle: "Ana zaɓar AI",
+    loadingChoosingText: "DreamLens yana duba abin da ke akwai a wannan na'urar.",
     errorTitle: "Ba a iya nazarin hoton ba",
     providerCloud: "AI na girgije",
     providerLocal: "AI na na'ura",
     providerNone: "Ba a nazari ba",
+    providerLabel: "Mai bayarwa",
+    modelLabel: "Samfuri",
     languageLabel: "Harshen bayani",
+    localEnglishOnly:
+      "Samfurin na'ura yana bayyana hotuna cikin Turanci kawai, don haka wannan bayanin cikin Turanci ne. Shigar da AI na girgije don bayanin Hausa.",
+    localNotice: "An samar da wannan bayanin a wannan na'urar.",
+    cloudNotice:
+      "An samar da wannan bayanin ta AI na girgije da aka saita.",
+    retryAfter: "Sake gwadawa bayan daƙiƙa {seconds}.",
     offlineNotice:
-      "Ba ka kan layi, don haka AI na girgije ba ya samuwa. AI na na'ura yana aiki ne kawai idan an shigar da samfuri a wannan na'urar.",
+      "Ba ka kan layi, don haka AI na girgije ba ya samuwa. AI na na'ura yana aiki ne kawai idan an shigar da samfurin a wannan na'urar.",
     resultAnnouncement: "Bayanin ya shirya.",
   },
   voice: {
@@ -261,6 +464,11 @@ export const ha: Dictionary = {
       "Ba a shigar da muryar {language} a wannan na'urar ba. Za a karanta bayanin da muryar da ta kasance.",
     stopped: "An dakatar da magana.",
     failed: "Ba a iya kunna muryar ba. Bayanin yana nan a matsayin rubutu.",
+    autoSpeak: "Karanta sabbin bayanai da murya kai tsaye",
+    autoSpeakHint:
+      "Idan an kunna, ana karanta kowane sabon bayani da murya da zarar ya shirya.",
+    autoSpeakOn: "Karatu da murya kai tsaye yana kunne.",
+    autoSpeakOff: "Karatu da murya kai tsaye a kashe.",
   },
   language: {
     label: "Harshe",
@@ -270,8 +478,78 @@ export const ha: Dictionary = {
     title: "Nazarin AI na buƙatar saiti",
     cloudMissing:
       "Ba a saita nazarin girgije a wannan rukunin yanar gizo ba. Mai shafin dole ya saita DREAMLENS_AI_BASE_URL, DREAMLENS_AI_API_KEY, da DREAMLENS_AI_MODEL.",
-    localMissing: "AI na na'ura ba ya samuwa saboda ba a shigar da samfuri ba.",
+    localMissing:
+      "Ba a shigar da nazarin na'ura ba tukuna. Buɗe ɓangaren AI na na'ura da ke ƙasa don saukar da samfurin sau ɗaya.",
     notOwner: "Idan ba kai ne mai shafin ba, tuntuɓi wanda ya saita wannan manhaja.",
+  },
+  localModel: {
+    heading: "AI na na'ura (na zaɓi)",
+    intro:
+      "Saukar da ƙaramin samfurin gani sau ɗaya don bayyana hotuna ba tare da intanet ba. Yana aiki gaba ɗaya a wannan na'urar kuma ba ya aika hoton zuwa uwar garke.",
+    sizeLabel: "Girman saukewa",
+    sizeValue: "Kusan {size}",
+    modelLabel: "Samfuri",
+    languageLabel: "Harshen bayani",
+    languagesValue: "Turanci kawai",
+    licenseLabel: "Lasisi",
+    ramLabel: "Ƙwaƙwalwar da ake tavaliya",
+    ramValue: "Aƙalla GB 4 (an fi son GB 6)",
+    storageLabel: "Wurin ajiya kyauta",
+    storageUnknown: "Ba a iya duba wadataccen ajiya ba.",
+    downloadSource:
+      "Ana saukarwa daga Hugging Face (huggingface.co) kuma ana tabbatarwa a wannan na'urar.",
+    noAutoDownload: "Ba a saukar da komai sai ka danna Shigar.",
+    statusChecking: "Ana duba shigarwa…",
+    statusNotInstalled: "Ba a shigar da shi ba.",
+    statusInstalling: "Ana saukarwa da tabbatar da samfurin…",
+    statusVerifying: "Ana tabbatar da fayilolin da aka saukar…",
+    statusInstalled:
+      "An shigar da shi kuma an tabbatar. Yana lodawa lokacin da ka bayyana hoto ba tare da intanet ba.",
+    statusLoading:
+      "Ana loda samfurin cikin ƙwaƙwalwa. Lodawa ta farko na iya ɗaukar minti ɗaya.",
+    statusReady: "A shirye don bayanin offline cikin Turanci.",
+    statusUnsupported: "Wannan burauza ba za ta iya gudanar da samfurin na'ura ba.",
+    statusError: "Samfurin na'ura ba ya samuwa.",
+    install: "Shigar da samfurin na'ura",
+    installing: "Ana shigarwa…",
+    cancel: "Soke saukewa",
+    remove: "Cire samfurin",
+    removeConfirm: "Cire samfurin na'ura kuma a saki ajiyarsa?",
+    removed: "An cire samfurin na'ura.",
+    prepare: "Loda kuma shirya",
+    preparing: "Ana shirya…",
+    verify: "Tabbatar da fayiloli",
+    verifying: "Ana tabbatarwa…",
+    verified: "Duk fayilolin samfurin sun wuce tabbatarwa.",
+    verificationFailed:
+      "Wasu fayilolin samfurin sun kasa tabbatarwa. Cire sannan ka sake shigar da samfurin.",
+    progressLabel: "Ci gaban saukar da samfurin",
+    fileLabel: "Fayil",
+    bytesLabel: "{loaded} cikin {total}",
+    englishOnly:
+      "Samfurin na'ura yana bayyana hotuna cikin Turanci kawai. Bayanin Hausa na buƙatar AI na girgije.",
+    deviceWarning:
+      "Wataƙila wannan na'urar ba ta isa AI na na'ura ba: {reason}",
+    docs: "Karanta jagorar saitin AI na na'ura",
+    offlineReady: "Bayanin offline yana samuwa.",
+    errors: {
+      unsupported: "Wannan burauza ba za ta iya gudanar da samfurin na'ura ba.",
+      device_unsupported:
+        "Wannan na'urar ba ta cika buƙatun AI na na'ura ba.",
+      insufficient_storage:
+        "Babu isasshen ajiya don shigar da samfurin. Saki wuri sannan sake gwadawa.",
+      missing_runtime_assets:
+        "Fayilolin runtime na na'ura sun ɓace. Sake gina ko sake shigar da manhajar, sannan sake gwadawa.",
+      network_error:
+        "An katse saukar da samfurin. Duba haɗinka sannan sake gwadawa.",
+      integrity_failed:
+        "Wani fayil da aka saukar ya kasa gwajin tsaro. Cire samfurin sannan sake gwadawa.",
+      storage_error:
+        "Burauza ba ta iya amfani da ajiyarta don samfurin. Tabbatar an ba da izinin ajiya sannan sake gwadawa.",
+      cancelled: "An soke saukewa.",
+      local_model_error:
+        "Ba a iya loda samfurin na'ura ba. Sake gwadawa.",
+    },
   },
   errors: {
     ai_not_configured:
@@ -289,26 +567,30 @@ export const ha: Dictionary = {
     invalid_image:
       "Fayil ɗin da ka zaɓa ba hoto mai inganci ba ne. Zaɓi wani hoto.",
     local_unavailable:
-      "Nazarin na'ura ba ya samuwa a wannan na'urar. Ba a samar da bayanin hoto ba.",
-    local_loading: "Ana shigar da samfurin na'ura. Jira sannan sake gwadawa.",
+      "Ba a shigar da nazarin na'ura a wannan na'urar ba. Ba a samar da bayanin hoto ba. Shigar da samfurin sau ɗaya daga ɓangaren AI na na'ura, ko yi amfani da AI na girgije.",
+    local_loading: "Ana loda samfurin na'ura. Jira sannan sake gwadawa.",
     local_model_error:
-      "Ba a iya shigar da samfurin na'ura ba. Sake gwadawa ko yi amfani da AI na girgije.",
+      "Ba a iya loda samfurin na'ura ba. Sake gwadawa, sake shigar da samfurin, ko yi amfani da AI na girgije.",
     unknown: "Wani abu ya faru kuma ba a samar da bayani ba. Sake gwadawa.",
   },
   how: {
     heading: "Yadda yake aiki",
     intro: "Matakai uku, tare da kiyaye sirrinka.",
-    step1Title: "Nuna ka ɗauki hoto",
-    step1Text: "Fara kamara ka ɗauki abin da ke kewaye da kai, ko yi amfani da hoton da kake da shi.",
-    step2Title: "Yi nazari",
+    step1Title: "Nuna ka bayyana",
+    step1Text:
+      "Fara kamara, sannan danna Bayyana Abin da Nake Gani. DreamLens yana ɗaukar hoton nan take kuma ya fara nazari.",
+    step2Title: "Girgije ko na'ura",
     step2Text:
-      "DreamLens na aika hoton zuwa AI na girgije da aka saita, ko kuma yin amfani da samfurin na'ura idan ba ka kan layi.",
+      "DreamLens yana amfani da AI na girgije idan kana kan layi. Idan ka shigar da samfurin na'ura, zai iya bayyana hotuna ba tare da intanet ba.",
     step3Title: "Saurara",
-    step3Text: "Ji bayani gajere kuma mai amfani cikin Turanci ko Hausa, ka kuma karanta shi a kan allo.",
+    step3Text:
+      "Ji bayani gajere kuma mai amfani cikin Turanci ko Hausa, ka kuma karanta shi a kan allo. Samfurin na'ura yana magana da Turanci kawai.",
   },
   privacy: {
     heading: "Sirri da aminci",
-    body: "Ana aika hotuna ne kawai bayan ka danna nazarin hoto, kuma zuwa ga AI da mai shafin ya saita. DreamLens ba ya adana kwafin hotunanka, kuma manhajar ba ta amfani da bin diddigin talla ko nazari.",
+    body: "Ana aika hotuna ne kawai bayan ka danna Bayyana Abin da Nake Gani ko ka fara ci gaba da dubawa, kuma zuwa ga AI da mai shafin ya saita. DreamLens ba ya adana kwafin hotunanka, kuma manhajar ba ta amfani da bin diddigin talla ko nazari.",
+    localBody:
+      "Idan an yi amfani da samfurin na'ura, ana nazarin hoton a cikin burauzarka kuma ba a aika shi ko'ina.",
     limitations:
       "Bayanan AI na iya zama marasa cikawa, kuskure, ko tsofaffi. Kada ka taɓa amfani da DreamLens a madadin tafiya lafiya, gano cikas, ko jagorar gaggawa.",
   },

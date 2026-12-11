@@ -38,6 +38,13 @@ yarn-error.log*
 /playwright-report/
 /test-results/
 
+# generated ONNX Runtime Web assets (copied by scripts/copy-ort-assets.mjs)
+/public/ort/
+
+# local model caches and verification downloads
+/.cache/
+/models/
+
 # vercel
 .vercel
 

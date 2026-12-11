@@ -10,6 +10,10 @@ import {
 export interface LocalProviderLike extends VisionProvider {
   readonly mode: "local";
   isAvailable(): boolean;
+  /** True when a verified model is installed, even if it is not loaded yet. */
+  isInstalled?: () => boolean;
+  /** Load the installed model; resolves when inference is ready. */
+  ensureReady?: (signal?: AbortSignal) => Promise<void>;
 }
 
 export interface AIOrchestratorDeps {
@@ -32,7 +36,7 @@ const FALLBACK_CODES = new Set([
 /**
  * Chooses a provider without inventing a result:
  *   1. online + configured cloud AI
- *   2. an installed and loaded on-device model
+ *   2. an installed on-device model (loaded on demand)
  *   3. a clearly reported "unavailable" error
  */
 export class AIOrchestrator {
@@ -46,11 +50,29 @@ export class AIOrchestrator {
     return this.deps.isOnline ? this.deps.isOnline() : true;
   }
 
+  private localInstalled(): boolean {
+    const local = this.deps.localProvider;
+    if (!local) return false;
+    return local.isInstalled?.() ?? local.isAvailable();
+  }
+
+  private async prepareLocal(
+    signal?: AbortSignal,
+  ): Promise<LocalProviderLike | null> {
+    const local = this.deps.localProvider;
+    if (!local || !this.localInstalled()) return null;
+    if (!local.isAvailable()) {
+      if (!local.ensureReady) return null;
+      await local.ensureReady(signal);
+    }
+    return local;
+  }
+
   getActiveMode(): "cloud" | "local" | "none" {
     if (this.deps.cloudConfigured && this.online()) {
       return "cloud";
     }
-    if (this.deps.localProvider?.isAvailable()) {
+    if (this.localInstalled()) {
       return "local";
     }
     return "none";
@@ -60,28 +82,31 @@ export class AIOrchestrator {
     input: AnalyzeInput,
     options: AnalyzeOptions = {},
   ): Promise<AIAnalysis> {
-    const local = this.deps.localProvider;
-
     if (this.deps.cloudConfigured && this.online()) {
+      options.onProvider?.("cloud");
       try {
         return await this.deps.analyzeCloud(input, options);
       } catch (error) {
         const aiError = toAIError(error);
-        if (!local?.isAvailable() || !FALLBACK_CODES.has(aiError.code)) {
+        if (!this.localInstalled() || !FALLBACK_CODES.has(aiError.code)) {
           throw aiError;
         }
-        // Cloud failed; fall through to on-device inference if it is really ready.
+        // Cloud failed for a transient reason; try the installed model.
       }
     }
 
-    if (local?.isAvailable()) {
-      return local.analyze(input, options);
+    if (this.localInstalled()) {
+      options.onProvider?.("local");
+      const ready = await this.prepareLocal(options.signal);
+      if (ready) {
+        return ready.analyze(input, options);
+      }
     }
 
     if (!this.deps.cloudConfigured) {
       throw new AIError(
         "ai_not_configured",
-        "Cloud AI is not configured and no on-device model is available.",
+        "Cloud AI is not configured and no on-device model is installed.",
       );
     }
 

@@ -1,5 +1,11 @@
-/* DreamLens AI service worker — application shell only. */
+/* DreamLens AI service worker — application shell and on-device runtime. */
 const CACHE_NAME = "dreamlens-shell-v1";
+/*
+ * The on-device model lives in its own Cache Storage bucket, installed by the
+ * user. It must survive service-worker upgrades so the app does not silently
+ * delete a ~240 MB download (or break offline inference).
+ */
+const MODEL_CACHE_PREFIX = "dreamlens-model-";
 const PRECACHE_URLS = [
   "/",
   "/offline",
@@ -27,7 +33,10 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter(
+            (key) =>
+              key !== CACHE_NAME && !key.startsWith(MODEL_CACHE_PREFIX),
+          )
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();
@@ -54,6 +63,13 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // ONNX Runtime Web assets are installed with the model, so serve them from
+  // Cache Storage first. This makes local inference work with no network.
+  if (url.pathname.startsWith("/ort/")) {
+    event.respondWith(cacheFirst(request));
     return;
   }
 
@@ -88,6 +104,14 @@ async function networkFirst(request) {
       })
     );
   }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) {
+    return cached;
+  }
+  return fetch(request);
 }
 
 async function staleWhileRevalidate(request) {

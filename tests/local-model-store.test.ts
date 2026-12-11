@@ -1,0 +1,319 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  LocalModelError,
+  LocalModelStore,
+  type LocalModelStoreOptions,
+} from "@/lib/ai/local-model-store";
+import type {
+  LocalModelFile,
+  LocalModelManifest,
+} from "@/lib/ai/local-model-manifest";
+
+const encoder = new TextEncoder();
+
+async function hash(bytes: Uint8Array): Promise<string> {
+  return Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function bytesFor(label: string, length: number): Uint8Array {
+  const bytes = new Uint8Array(length);
+  const seed = encoder.encode(label);
+  for (let index = 0; index < length; index += 1) {
+    bytes[index] = seed[index % seed.length];
+  }
+  return bytes;
+}
+
+function responseFor(bytes: Uint8Array, type = "application/octet-stream") {
+  return new Response(bytes.buffer as ArrayBuffer, {
+    status: 200,
+    headers: { "Content-Type": type, "Content-Length": String(bytes.length) },
+  });
+}
+
+function makeManifest(
+  fileBytes: Record<string, Uint8Array> = {
+    "config.json": bytesFor("config", 24),
+    "tokenizer.json": bytesFor("tokenizer", 48),
+  },
+): LocalModelManifest {
+  const files: LocalModelFile[] = [];
+  for (const [path, bytes] of Object.entries(fileBytes)) {
+    files.push({
+      path,
+      url: `https://models.test/${path}`,
+      bytes: bytes.length,
+      sha256: Array.from(bytes)
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join(""),
+    });
+  }
+  const totalBytes = files.reduce((total, file) => total + file.bytes, 0);
+  return {
+    id: "test/model",
+    name: "Test captioner",
+    publisher: "test",
+    license: "Apache-2.0",
+    sourceUrl: "https://models.test",
+    revision: "main",
+    dtype: "q8",
+    languages: ["en"],
+    description: "test",
+    cacheName: "dreamlens-model-test",
+    ortManifestUrl: "https://app.test/ort/manifest.json",
+    ortEstimatedBytes: 100,
+    minimumDeviceMemoryGb: 4,
+    recommendedDeviceMemoryGb: 6,
+    minimumCores: 2,
+    files,
+    totalBytes,
+    totalDownloadBytes: totalBytes + 100,
+  };
+}
+
+interface FakeCacheStorage extends CacheStorage {
+  store: Map<string, Map<string, Response>>;
+}
+
+function fakeCacheStorage(): FakeCacheStorage {
+  const store = new Map<string, Map<string, Response>>();
+  const toKey = (request: RequestInfo | URL) =>
+    typeof request === "string"
+      ? request
+      : request instanceof URL
+        ? request.href
+        : request.url;
+
+  const cacheFor = (name: string) => {
+    let entries = store.get(name);
+    if (!entries) {
+      entries = new Map();
+      store.set(name, entries);
+    }
+    const cache = {
+      match: async (request: RequestInfo | URL) => {
+        const cached = entries.get(toKey(request));
+        return cached ? cached.clone() : undefined;
+      },
+      put: async (request: RequestInfo | URL, response: Response) => {
+        entries.set(toKey(request), response.clone());
+      },
+      delete: async (request: RequestInfo | URL) => entries.delete(toKey(request)),
+    };
+    return cache as unknown as Cache;
+  };
+
+  return {
+    store,
+    open: async (name: string) => cacheFor(name),
+    delete: async (name: string) => store.delete(name),
+    keys: async () => Array.from(store.keys()),
+    has: async (name: string) => store.has(name),
+    match: async (request: RequestInfo | URL) => {
+      for (const entries of store.values()) {
+        const cached = entries.get(toKey(request));
+        if (cached) return cached.clone();
+      }
+      return undefined;
+    },
+  } as unknown as FakeCacheStorage;
+}
+
+function runtimeBytes() {
+  return bytesFor("runtime", 20);
+}
+
+function fakeFetch(
+  modelBytes: Record<string, Uint8Array>,
+  runtime = runtimeBytes(),
+) {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.endsWith("/ort/manifest.json")) {
+      return new Response(
+        JSON.stringify({
+          files: [
+            {
+              path: "/ort/runtime.wasm",
+              bytes: runtime.length,
+              sha256: await hash(runtime),
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    if (url.endsWith("/ort/runtime.wasm")) {
+      return responseFor(runtime);
+    }
+    const match = Object.entries(modelBytes).find(([path]) =>
+      url.endsWith(`/${path}`),
+    );
+    if (match) {
+      return responseFor(match[1]);
+    }
+    return new Response("missing", { status: 404 });
+  });
+}
+
+function makeStore(
+  overrides: Partial<LocalModelStoreOptions> = {},
+  manifest = makeManifest(),
+) {
+  window.localStorage.clear();
+  const cacheStorage = fakeCacheStorage();
+  const modelBytes = Object.fromEntries(
+    manifest.files.map((file) => [file.path, bytesFor(file.path, file.bytes)]),
+  );
+  // Align hashes with the actual generated bytes.
+  const files = manifest.files.map((file) => ({
+    ...file,
+    sha256: Array.from(modelBytes[file.path] ?? [])
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join(""),
+  }));
+  const aligned = { ...manifest, files };
+  const store = new LocalModelStore({
+    manifest: aligned,
+    cacheStorage: cacheStorage as unknown as CacheStorage,
+    fetchImpl: fakeFetch(modelBytes) as unknown as typeof fetch,
+    hashImpl: hash,
+    now: () => new Date("2026-12-11T00:00:00.000Z"),
+    origin: "https://app.test",
+    ...overrides,
+  });
+  return { store, cacheStorage, modelBytes, manifest: aligned };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  // The storage test replaces this property; do not leak it into later tests.
+  delete (navigator as { storage?: unknown }).storage;
+});
+
+describe("LocalModelStore", () => {
+  it("starts as not installed and reports device support", async () => {
+    const { store } = makeStore();
+    const status = await store.getStatus();
+
+    expect(status).toMatchObject({
+      state: "not_installed",
+      installed: false,
+      totalBytes: 0,
+    });
+    expect(status.device.supported).toBe(true);
+  });
+
+  it("downloads, verifies, and persists the model explicitly", async () => {
+    const { store, cacheStorage, manifest } = makeStore();
+    const progress: number[] = [];
+
+    const status = await store.install({
+      onProgress: (entry) => progress.push(entry.fraction),
+    });
+
+    expect(status).toMatchObject({
+      state: "installed",
+      installed: true,
+      installedAt: "2026-12-11T00:00:00.000Z",
+    });
+    expect(status.totalBytes).toBe(manifest.totalBytes + 20);
+    expect(progress.length).toBeGreaterThan(0);
+    expect(progress.at(-1)).toBe(1);
+    expect(cacheStorage.store.has(manifest.cacheName)).toBe(true);
+
+    const entries = cacheStorage.store.get(manifest.cacheName);
+    expect(entries?.has(manifest.files[0].url)).toBe(true);
+    expect(entries?.has("https://app.test/ort/runtime.wasm")).toBe(true);
+
+    await expect(store.verify()).resolves.toEqual({ ok: true, failed: [] });
+  });
+
+  it("rejects a corrupted download instead of installing it", async () => {
+    const manifest = makeManifest();
+    const bytes = Object.fromEntries(
+      manifest.files.map((file) => [file.path, bytesFor(file.path, file.bytes)]),
+    );
+    const cacheStorage = fakeCacheStorage();
+    const runtime = bytesFor("runtime", 20);
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/ort/manifest.json")) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                path: "/ort/runtime.wasm",
+                bytes: runtime.length,
+                sha256: await hash(runtime),
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      const path = manifest.files.find((file) => url.endsWith(`/${file.path}`));
+      return responseFor(
+        path
+          ? Uint8Array.from([...bytes[path.path]].map(() => 0))
+          : bytesFor("x", 1),
+      );
+    });
+
+    const store = new LocalModelStore({
+      manifest,
+      cacheStorage: cacheStorage as unknown as CacheStorage,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      hashImpl: hash,
+      origin: "https://app.test",
+    });
+
+    await expect(store.install()).rejects.toMatchObject({
+      code: "integrity_failed",
+    });
+    expect((await store.getStatus()).state).toBe("not_installed");
+  });
+
+  it("refuses to install when storage is insufficient", async () => {
+    const { store } = makeStore();
+    Object.defineProperty(navigator, "storage", {
+      configurable: true,
+      value: {
+        estimate: async () => ({ usage: 0, quota: 10 }),
+      },
+    });
+
+    await expect(store.install()).rejects.toMatchObject({
+      code: "insufficient_storage",
+    });
+  });
+
+  it("removes the model cache and record", async () => {
+    const { store, cacheStorage, manifest } = makeStore();
+    await store.install();
+
+    await store.remove();
+    expect(cacheStorage.store.has(manifest.cacheName)).toBe(false);
+    expect((await store.getStatus()).state).toBe("not_installed");
+    expect(window.localStorage.getItem("dreamlens.local-model.v1")).toBeNull();
+  });
+
+  it("detects unsupported browsers without pretending a model works", async () => {
+    const { store } = makeStore({ cacheStorage: null });
+    const status = await store.getStatus();
+    expect(status.state).toBe("unsupported");
+    await expect(store.install()).rejects.toBeInstanceOf(LocalModelError);
+  });
+
+  it("reports a damaged cache as not installed on the next status read", async () => {
+    const { store, cacheStorage, manifest } = makeStore();
+    await store.install();
+    const entries = cacheStorage.store.get(manifest.cacheName);
+    entries?.delete(manifest.files[0].url);
+
+    expect((await store.getStatus()).state).toBe("not_installed");
+  });
+});

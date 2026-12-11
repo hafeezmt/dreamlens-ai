@@ -77,14 +77,17 @@ export async function POST(request: Request) {
   }
 
   try {
-    const analysis = await provider.analyze({
-      image: {
-        bytes: validation.image.bytes,
-        mimeType: validation.image.mimeType,
-        fileName: imageEntry.name || "upload.jpg",
+    const analysis = await provider.analyze(
+      {
+        image: {
+          bytes: validation.image.bytes,
+          mimeType: validation.image.mimeType,
+          fileName: imageEntry.name || "upload.jpg",
+        },
+        language,
       },
-      language,
-    });
+      { signal: request.signal },
+    );
 
     return NextResponse.json(
       {
@@ -102,7 +105,13 @@ export async function POST(request: Request) {
 
 function errorResponse(error: AIError) {
   return NextResponse.json(
-    { error: { code: error.code, message: error.message } },
+    {
+      error: {
+        code: error.code,
+        message: error.message,
+        retryAfterSeconds: error.retryAfterSeconds,
+      },
+    },
     {
       status: error.status,
       headers: { "Cache-Control": "no-store" },

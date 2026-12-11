@@ -12,10 +12,47 @@ export interface CloudProviderConfig {
   apiKey: string;
   model: string;
   timeoutMs: number;
+  /** Optional attribution shown by gateways such as OpenRouter. */
+  referer?: string;
+  title?: string;
   fetchImpl?: typeof fetch;
 }
 
 const DEFAULT_TIMEOUT_MS = 45_000;
+const DEFAULT_ATTRIBUTION_REFERER =
+  "https://github.com/hafeezmt/dreamlens-ai";
+const DEFAULT_ATTRIBUTION_TITLE = "DreamLens AI";
+
+export function isOpenRouterBaseUrl(baseUrl: string): boolean {
+  try {
+    const url = new URL(baseUrl);
+    return /(^|\.)openrouter\.ai$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export function parseRetryAfter(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.ceil(seconds);
+  }
+  const date = Date.parse(value);
+  if (Number.isFinite(date)) {
+    return Math.max(0, Math.ceil((date - Date.now()) / 1000));
+  }
+  return undefined;
+}
 
 /**
  * Build the chat-completions endpoint from a provider base URL.
@@ -36,7 +73,7 @@ export function readCloudProviderConfig(
   const apiKey = env.DREAMLENS_AI_API_KEY?.trim();
   const model = env.DREAMLENS_AI_MODEL?.trim();
 
-  if (!baseUrl || !apiKey || !model) {
+  if (!baseUrl || !apiKey || !model || !isHttpUrl(baseUrl)) {
     return null;
   }
 
@@ -46,7 +83,14 @@ export function readCloudProviderConfig(
       ? parsedTimeout
       : DEFAULT_TIMEOUT_MS;
 
-  return { baseUrl, apiKey, model, timeoutMs };
+  return {
+    baseUrl,
+    apiKey,
+    model,
+    timeoutMs,
+    referer: env.DREAMLENS_AI_REFERER?.trim() || undefined,
+    title: env.DREAMLENS_AI_TITLE?.trim() || undefined,
+  };
 }
 
 function extractTextContent(content: unknown): string | null {
@@ -93,10 +137,22 @@ export class CloudVisionProvider implements VisionProvider {
     input: AnalyzeInput,
     options: AnalyzeOptions = {},
   ): Promise<AIAnalysis> {
+    if (options.signal?.aborted) {
+      throw new AIError("provider_timeout", "The request was cancelled.");
+    }
+
     const { image, language } = input;
     const dataUrl = `data:${image.mimeType};base64,${Buffer.from(
       image.bytes,
     ).toString("base64")}`;
+    const openRouter = isOpenRouterBaseUrl(this.config.baseUrl);
+    const extraHeaders: Record<string, string> = openRouter
+      ? {
+          "HTTP-Referer":
+            this.config.referer ?? DEFAULT_ATTRIBUTION_REFERER,
+          "X-Title": this.config.title ?? DEFAULT_ATTRIBUTION_TITLE,
+        }
+      : {};
 
     const controller = new AbortController();
     let timedOut = false;
@@ -115,6 +171,7 @@ export class CloudVisionProvider implements VisionProvider {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${this.config.apiKey}`,
+          ...extraHeaders,
         },
         body: JSON.stringify({
           model: this.config.model,
@@ -153,6 +210,8 @@ export class CloudVisionProvider implements VisionProvider {
       throw new AIError(
         "rate_limited",
         "The AI service is receiving too many requests.",
+        429,
+        parseRetryAfter(response.headers.get("retry-after")),
       );
     }
     if (response.status === 408 || response.status === 504) {

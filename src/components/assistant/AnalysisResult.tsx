@@ -14,7 +14,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { VoiceControls } from "@/components/voice/VoiceControls";
-import type { AIAnalysis, AIErrorCode } from "@/lib/ai/types";
+import type {
+  AIAnalysis,
+  AIErrorCode,
+  ProviderMode,
+} from "@/lib/ai/types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { errorMessageKey } from "@/lib/i18n/error-messages";
 
@@ -23,15 +27,20 @@ export type AnalysisState = "idle" | "loading" | "success" | "error";
 export function AnalysisResult({
   state,
   analysis,
+  provider,
   errorCode,
+  retryAfterSeconds,
   onRetry,
 }: {
   state: AnalysisState;
   analysis: AIAnalysis | null;
+  provider: ProviderMode | null;
   errorCode: AIErrorCode | null;
+  retryAfterSeconds: number | null;
   onRetry: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, format } = useLanguage();
+  const activeProvider = analysis?.provider ?? provider;
 
   return (
     <Card aria-labelledby="analysis-heading" aria-busy={state === "loading"}>
@@ -43,7 +52,7 @@ export function AnalysisResult({
           <Sparkles aria-hidden="true" className="size-5 text-accent" />
           {t.analysis.heading}
         </h2>
-        <ProviderBadge analysis={analysis} />
+        <ProviderBadge provider={activeProvider} />
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5">
@@ -70,10 +79,18 @@ export function AnalysisResult({
                 className="size-9 animate-spin text-accent"
               />
               <h3 className="text-lg font-semibold text-fg">
-                {t.analysis.loadingTitle}
+                {activeProvider === "cloud"
+                  ? t.analysis.loadingCloudTitle
+                  : activeProvider === "local"
+                    ? t.analysis.loadingLocalTitle
+                    : t.analysis.loadingChoosingTitle}
               </h3>
               <p className="max-w-sm text-base leading-relaxed text-muted">
-                {t.analysis.loadingText}
+                {activeProvider === "cloud"
+                  ? t.analysis.loadingCloudText
+                  : activeProvider === "local"
+                    ? t.analysis.loadingLocalText
+                    : t.analysis.loadingChoosingText}
               </p>
             </div>
           )}
@@ -89,6 +106,13 @@ export function AnalysisResult({
               <p className="text-base leading-relaxed text-muted">
                 {t.errors[errorMessageKey(errorCode ?? "unknown")]}
               </p>
+              {retryAfterSeconds !== null && retryAfterSeconds > 0 && (
+                <p className="text-sm font-medium text-warn">
+                  {format(t.analysis.retryAfter, {
+                    seconds: retryAfterSeconds,
+                  })}
+                </p>
+              )}
               <Button variant="secondary" onClick={onRetry}>
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {t.photo.analyse}
@@ -109,11 +133,26 @@ export function AnalysisResult({
                   {t.analysis.languageLabel}:{" "}
                   {analysis.language === "ha" ? "Hausa" : "English"}
                 </Badge>
+                {analysis.model && (
+                  <Badge tone="neutral">
+                    {t.analysis.modelLabel}: {analysis.model}
+                  </Badge>
+                )}
                 <Button variant="ghost" size="md" onClick={onRetry}>
                   <RotateCcw aria-hidden="true" className="size-4" />
                   {t.photo.analyse}
                 </Button>
               </div>
+              {analysis.noticeCode === "local_english_only" && (
+                <p className="rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm leading-relaxed text-warn">
+                  {t.analysis.localEnglishOnly}
+                </p>
+              )}
+              <p className="text-sm text-muted">
+                {analysis.provider === "local"
+                  ? t.analysis.localNotice
+                  : t.analysis.cloudNotice}
+              </p>
               <VoiceControls
                 text={analysis.description}
                 language={analysis.language}
@@ -126,14 +165,14 @@ export function AnalysisResult({
   );
 }
 
-function ProviderBadge({ analysis }: { analysis: AIAnalysis | null }) {
+function ProviderBadge({ provider }: { provider: ProviderMode | null }) {
   const { t } = useLanguage();
 
-  if (!analysis) {
+  if (!provider) {
     return <Badge tone="neutral">{t.analysis.providerNone}</Badge>;
   }
 
-  return analysis.provider === "cloud" ? (
+  return provider === "cloud" ? (
     <Badge tone="accent">
       <Cloud aria-hidden="true" className="size-3.5" />
       {t.analysis.providerCloud}

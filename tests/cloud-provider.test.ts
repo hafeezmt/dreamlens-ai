@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   chatCompletionsUrl,
   CloudVisionProvider,
+  parseRetryAfter,
   readCloudProviderConfig,
   type CloudProviderConfig,
 } from "@/lib/ai/cloud-provider";
+import { checkOpenRouterModelSupportsImages } from "@/lib/ai/openrouter";
 import { AIError } from "@/lib/ai/types";
 
 const image = {
@@ -61,6 +63,70 @@ describe("cloud provider configuration", () => {
     expect(
       chatCompletionsUrl("https://ai.example.com/v1/chat/completions"),
     ).toBe("https://ai.example.com/v1/chat/completions");
+  });
+});
+
+describe("OpenRouter capability checks", () => {
+  it("accepts only models that list image input", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        data: [
+          { id: "text-only", architecture: { input_modalities: ["text"] } },
+          {
+            id: "vision-model",
+            architecture: { input_modalities: ["text", "image"] },
+          },
+        ],
+      }),
+    );
+
+    await expect(
+      checkOpenRouterModelSupportsImages(
+        config({
+          baseUrl: "https://openrouter.ai/api/v1",
+          model: "vision-model",
+        }),
+        fetchImpl as unknown as typeof fetch,
+      ),
+    ).resolves.toBe(true);
+
+    await expect(
+      checkOpenRouterModelSupportsImages(
+        config({
+          baseUrl: "https://openrouter.ai/api/v1",
+          model: "text-only",
+        }),
+        fetchImpl as unknown as typeof fetch,
+      ),
+    ).resolves.toBe(false);
+  });
+
+  it("returns null for non-OpenRouter providers and unknown models", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ data: [] }));
+    await expect(
+      checkOpenRouterModelSupportsImages(
+        config(),
+        fetchImpl as unknown as typeof fetch,
+      ),
+    ).resolves.toBeNull();
+
+    await expect(
+      checkOpenRouterModelSupportsImages(
+        config({
+          baseUrl: "https://openrouter.ai/api/v1",
+          model: "missing-model",
+        }),
+        fetchImpl as unknown as typeof fetch,
+      ),
+    ).resolves.toBeNull();
+  });
+
+  it("parses numeric and date Retry-After values", () => {
+    expect(parseRetryAfter("15")).toBe(15);
+    expect(parseRetryAfter(null)).toBeUndefined();
+    expect(parseRetryAfter("not-a-date")).toBeUndefined();
+    const future = new Date(Date.now() + 10_000).toUTCString();
+    expect(parseRetryAfter(future)).toBeGreaterThan(0);
   });
 });
 
@@ -124,15 +190,73 @@ describe("CloudVisionProvider", () => {
     );
   });
 
-  it("maps HTTP 429 to a rate-limit error", async () => {
+  it("maps HTTP 429 to a rate-limit error with Retry-After", async () => {
     const provider = new CloudVisionProvider(
       config({
-        fetchImpl: (async () => jsonResponse({}, 429)) as unknown as typeof fetch,
+        fetchImpl: (async () =>
+          new Response("{}", {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              "Retry-After": "30",
+            },
+          })) as unknown as typeof fetch,
       }),
     );
     await expect(provider.analyze({ image, language: "en" })).rejects.toMatchObject(
-      { code: "rate_limited", status: 429 },
+      { code: "rate_limited", status: 429, retryAfterSeconds: 30 },
     );
+  });
+
+  it("adds OpenRouter attribution headers without exposing the key", async () => {
+    const fetchImpl = vi.fn(
+      async (_url: string, _init?: RequestInit) =>
+        jsonResponse({
+          choices: [{ message: { content: "A doorway." } }],
+        }),
+    );
+    const provider = new CloudVisionProvider(
+      config({
+        baseUrl: "https://openrouter.ai/api/v1",
+        model: "openrouter/free",
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      }),
+    );
+
+    await provider.analyze({ image, language: "en" });
+    const init = fetchImpl.mock.calls[0][1];
+    expect(init?.headers).toMatchObject({
+      Authorization: "Bearer test-key",
+      "HTTP-Referer": "https://github.com/hafeezmt/dreamlens-ai",
+      "X-Title": "DreamLens AI",
+    });
+    const serialized = JSON.stringify(init);
+    expect(serialized).toContain("openrouter/free");
+    expect(serialized).not.toContain("https://openrouter.ai/api/v1/chat/completions?key");
+  });
+
+  it("honours an external cancellation signal", async () => {
+    const fetchImpl = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          });
+        }),
+    );
+    const provider = new CloudVisionProvider(
+      config({ fetchImpl: fetchImpl as unknown as typeof fetch }),
+    );
+    const controller = new AbortController();
+    const pending = provider.analyze(
+      { image, language: "en" },
+      { signal: controller.signal },
+    );
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({
+      code: "provider_timeout",
+    });
   });
 
   it("maps provider failures without leaking response bodies", async () => {

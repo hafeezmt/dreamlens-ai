@@ -18,10 +18,20 @@ export interface AIAnalysis {
   language: Language;
   provider: ProviderMode;
   model?: string;
+  /**
+   * A visible limitation of the result. For example, the on-device model is
+   * English-only, so a Hausa request is answered in English and labelled.
+   */
+  noticeCode?: "local_english_only";
 }
 
 export interface AnalyzeOptions {
   signal?: AbortSignal;
+  /**
+   * Called as soon as the orchestrator chooses a provider, including when it
+   * falls back from the cloud to the on-device model.
+   */
+  onProvider?: (provider: ProviderMode) => void;
 }
 
 export interface VisionProvider {
@@ -66,12 +76,20 @@ const DEFAULT_ERROR_STATUS: Record<AIErrorCode, number> = {
 export class AIError extends Error {
   readonly code: AIErrorCode;
   readonly status: number;
+  /** Seconds a provider asked the caller to wait, when supplied. */
+  readonly retryAfterSeconds?: number;
 
-  constructor(code: AIErrorCode, message?: string, status?: number) {
+  constructor(
+    code: AIErrorCode,
+    message?: string,
+    status?: number,
+    retryAfterSeconds?: number,
+  ) {
     super(message ?? code);
     this.name = "AIError";
     this.code = code;
     this.status = status ?? DEFAULT_ERROR_STATUS[code];
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 

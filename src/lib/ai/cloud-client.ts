@@ -10,6 +10,7 @@ interface ErrorPayload {
   error?: {
     code?: string;
     message?: string;
+    retryAfterSeconds?: number;
   };
 }
 
@@ -50,10 +51,14 @@ export async function analyzeImageViaCloud(
       payload = null;
     }
     const code = payload?.error?.code;
+    const retryAfter = payload?.error?.retryAfterSeconds;
     throw new AIError(
       isErrorCode(code) ? code : "provider_error",
       payload?.error?.message ?? "Image analysis failed.",
       response.status,
+      typeof retryAfter === "number" && retryAfter >= 0
+        ? retryAfter
+        : undefined,
     );
   }
 
