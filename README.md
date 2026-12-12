@@ -211,7 +211,7 @@ npm run build      # production build
 npm start          # production server
 npm run lint       # ESLint
 npm run typecheck  # TypeScript, no emit
-npm test           # Vitest suite (92 tests)
+npm test           # Vitest suite (96 tests)
 npm run test:watch # watch mode
 npm run test:e2e   # Playwright browser tests (builds and starts the app)
 npm run verify:local # download and verify pinned model hashes (about 237 MB)
@@ -256,17 +256,19 @@ The Playwright suite runs in Chromium with a fake camera and verifies:
 - analysing without credentials shows a real error and never invents a
   description;
 - continuous scanning is hidden until enabled and discloses uploads;
-- retake returns to the camera start state.
+- retake returns to the camera start state;
+- the offline page reports whether an on-device model is actually installed;
+- a previously loaded app shell opens with the network disabled.
 
 Verified locally on 2026-12-11:
 
 ```text
 Typecheck: passed
 Lint:      passed (0 errors)
-Unit:      Test Files 14 passed (14)
-           Tests      92 passed (92)
+Unit:      Test Files 15 passed (15)
+           Tests      96 passed (96)
 Build:     passed
-E2E:       8 passed (33.2s)
+E2E:       10 passed
 ```
 
 A separate manual Chromium run installed the real 277 MB model, loaded it in the

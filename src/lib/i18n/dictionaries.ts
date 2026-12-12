@@ -236,6 +236,13 @@ export const en = {
     deviceWarning: "This device may be too limited for on-device AI: {reason}",
     docs: "Read the local AI setup guide",
     offlineReady: "Offline descriptions are available.",
+    offlineInstalled:
+      "The on-device model is installed. Photo descriptions can run without internet.",
+    offlineMissing:
+      "No on-device model is installed, so photo descriptions need internet or cloud AI.",
+    offlineLoading: "The on-device model is loading…",
+    offlineUnsupported:
+      "This browser cannot run the on-device model, so photo descriptions need internet.",
     errors: {
       unsupported: "This browser cannot run the on-device model.",
       device_unsupported:
@@ -538,6 +545,13 @@ export const ha: Dictionary = {
       "Wataƙila wannan na'urar ba ta isa AI na na'ura ba: {reason}",
     docs: "Karanta jagorar saitin AI na na'ura",
     offlineReady: "Bayanin offline yana samuwa.",
+    offlineInstalled:
+      "An shigar da samfurin na'ura. Ana iya bayyana hotuna ba tare da intanet ba.",
+    offlineMissing:
+      "Ba a shigar da samfurin na'ura ba, don haka bayanin hoto na buƙatar intanet ko AI na girgije.",
+    offlineLoading: "Ana loda samfurin na'ura…",
+    offlineUnsupported:
+      "Wannan burauza ba za ta iya gudanar da samfurin na'ura ba, don haka bayanin hoto na buƙatar intanet.",
     errors: {
       unsupported: "Wannan burauza ba za ta iya gudanar da samfurin na'ura ba.",
       device_unsupported:

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { WifiOff } from "lucide-react";
 
+import { OfflineModelStatus } from "@/components/pwa/OfflineModelStatus";
+
 export const metadata: Metadata = {
   title: "Offline",
   description: "DreamLens AI is offline.",
@@ -23,6 +25,7 @@ export default function OfflinePage() {
         Ba ka kan layi. DreamLens AI ba zai iya buɗe wannan shafin ba. Nazarin
         hoto na buƙatar intanet ko samfurin na&apos;ura da aka shigar.
       </p>
+      <OfflineModelStatus />
       <Link
         href="/"
         className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent-strong px-6 text-lg font-semibold text-white hover:bg-accent-strong-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
