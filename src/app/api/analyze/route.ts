@@ -83,7 +83,12 @@ export async function POST(request: Request) {
     // Never send an image to a model that has declared itself text-only. An
     // unknown result (catalogue unreachable) is allowed through so a temporary
     // outage of the catalogue does not disable a working vision model.
-    const supportsImages = await checkOpenRouterModelSupportsImages(config);
+    const effectiveConfig =
+      language === "ha" && config.hausaModel
+        ? { ...config, model: config.hausaModel }
+        : config;
+    const supportsImages =
+      await checkOpenRouterModelSupportsImages(effectiveConfig);
     if (supportsImages === false) {
       return errorResponse(
         new AIError(

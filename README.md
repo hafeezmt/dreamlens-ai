@@ -164,6 +164,7 @@ explicit action.
 | `DREAMLENS_AI_TIMEOUT_MS` | no | Upstream timeout, default 45000, minimum 5000 |
 | `DREAMLENS_AI_REFERER` | no | OpenRouter `HTTP-Referer` attribution (no secret) |
 | `DREAMLENS_AI_TITLE` | no | OpenRouter `X-Title` attribution (no secret) |
+| `DREAMLENS_AI_HAUSA_MODEL` | no | Fixed multilingual vision model for Hausa requests; strongly recommended because free routers can pick models with weak Hausa |
 
 The on-device model is configured in the browser, not through environment
 variables. There is no `NEXT_PUBLIC_*` model URL.
@@ -211,7 +212,7 @@ npm run build      # production build
 npm start          # production server
 npm run lint       # ESLint
 npm run typecheck  # TypeScript, no emit
-npm test           # Vitest suite (98 tests)
+npm test           # Vitest suite (100 tests)
 npm run test:watch # watch mode
 npm run test:e2e   # Playwright browser tests (builds and starts the app)
 npm run verify:local # download and verify pinned model hashes (about 237 MB)
@@ -266,7 +267,7 @@ Verified locally on 2026-12-11:
 Typecheck: passed
 Lint:      passed (0 errors)
 Unit:      Test Files 15 passed (15)
-           Tests      98 passed (98)
+           Tests      100 passed (100)
 Build:     passed
 E2E:       10 passed
 ```

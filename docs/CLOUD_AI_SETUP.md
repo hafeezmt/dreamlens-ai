@@ -17,6 +17,7 @@ server. No code changes are required.
 | `DREAMLENS_AI_TIMEOUT_MS` | no | `45000` | Minimum 5000, default 45000 |
 | `DREAMLENS_AI_REFERER` | no | `https://github.com/hafeezmt/dreamlens-ai` | OpenRouter `HTTP-Referer` attribution only |
 | `DREAMLENS_AI_TITLE` | no | `DreamLens AI` | OpenRouter `X-Title` attribution only |
+| `DREAMLENS_AI_HAUSA_MODEL` | no | `meta/muse-ember-1.1:free` | Fixed multilingual vision model used only for Hausa requests |
 
 Copy `.env.example` to `.env.local` and fill in the values:
 
@@ -132,9 +133,23 @@ the chosen model with its own key.
 
 ## Enable Hausa output
 
-No extra variable is needed. The app sends `language=ha` with the image and asks
-the provider for a Hausa description in the system prompt. Choose a model with
-strong Hausa generation and have the output reviewed by a native speaker.
+The app sends `language=ha` with the image and asks the provider for a Hausa
+description in the system prompt. However, `openrouter/free` is a router: it can
+send a Hausa request to a model with very weak Hausa, producing broken text.
+
+For usable Hausa, set a fixed multilingual vision model:
+
+```env
+DREAMLENS_AI_HAUSA_MODEL=meta/muse-ember-1.1:free
+```
+
+This model is used only for Hausa requests; English keeps using
+`DREAMLENS_AI_MODEL`. The server also checks that the Hausa model accepts image
+input before sending the photo. Free model availability changes, so verify the
+chosen model and have its Hausa output reviewed by a native speaker.
+
+If `DREAMLENS_AI_HAUSA_MODEL` is unset, Hausa requests use the primary model and
+quality depends entirely on which model the router picks.
 
 Speech is separate: the browser needs a Hausa (`ha`/`ha-NG`) voice. If none is
 installed, the app says so and keeps the description available as text.

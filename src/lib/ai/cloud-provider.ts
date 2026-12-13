@@ -15,6 +15,11 @@ export interface CloudProviderConfig {
   /** Optional attribution shown by gateways such as OpenRouter. */
   referer?: string;
   title?: string;
+  /**
+   * Optional model used for Hausa requests. Free routers may pick a model with
+   * very weak Hausa, so a fixed multilingual vision model gives better output.
+   */
+  hausaModel?: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -90,6 +95,7 @@ export function readCloudProviderConfig(
     timeoutMs,
     referer: env.DREAMLENS_AI_REFERER?.trim() || undefined,
     title: env.DREAMLENS_AI_TITLE?.trim() || undefined,
+    hausaModel: env.DREAMLENS_AI_HAUSA_MODEL?.trim() || undefined,
   };
 }
 
@@ -146,6 +152,12 @@ export class CloudVisionProvider implements VisionProvider {
       image.bytes,
     ).toString("base64")}`;
     const openRouter = isOpenRouterBaseUrl(this.config.baseUrl);
+    // Only switch models for Hausa: English already works well on the primary
+    // model, and silently changing it would be surprising.
+    const model =
+      language === "ha" && this.config.hausaModel
+        ? this.config.hausaModel
+        : this.config.model;
     const extraHeaders: Record<string, string> = openRouter
       ? {
           "HTTP-Referer":
@@ -174,7 +186,7 @@ export class CloudVisionProvider implements VisionProvider {
           ...extraHeaders,
         },
         body: JSON.stringify({
-          model: this.config.model,
+          model,
           temperature: 0.2,
           // OpenRouter's free router may pick a reasoning model. A small
           // token budget is consumed by hidden reasoning, leaving no visible

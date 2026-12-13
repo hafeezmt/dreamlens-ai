@@ -56,6 +56,24 @@ describe("cloud provider configuration", () => {
     ).toMatchObject({ timeoutMs: 45_000 });
   });
 
+  it("reads an optional Hausa model without exposing it as required", () => {
+    expect(
+      readCloudProviderConfig({
+        DREAMLENS_AI_BASE_URL: "https://openrouter.ai/api/v1",
+        DREAMLENS_AI_API_KEY: "key",
+        DREAMLENS_AI_MODEL: "openrouter/free",
+        DREAMLENS_AI_HAUSA_MODEL: "multilingual-vision",
+      }),
+    ).toMatchObject({ hausaModel: "multilingual-vision" });
+    expect(
+      readCloudProviderConfig({
+        DREAMLENS_AI_BASE_URL: "https://openrouter.ai/api/v1",
+        DREAMLENS_AI_API_KEY: "key",
+        DREAMLENS_AI_MODEL: "openrouter/free",
+      })?.hausaModel,
+    ).toBeUndefined();
+  });
+
   it("builds chat-completions URLs", () => {
     expect(chatCompletionsUrl("https://ai.example.com/v1/")).toBe(
       "https://ai.example.com/v1/chat/completions",
@@ -168,6 +186,30 @@ describe("CloudVisionProvider", () => {
     expect(body.model).toBe("vision-test");
     expect(JSON.stringify(body)).toContain("Hausa");
     expect(JSON.stringify(body)).toContain("data:image/jpeg;base64,");
+  });
+
+  it("uses the dedicated Hausa model only for Hausa requests", async () => {
+    const fetchImpl = vi.fn(
+      async (_url: string, _init?: RequestInit) =>
+        jsonResponse({
+          choices: [{ message: { content: "Wani abu." } }],
+        }),
+    );
+    const provider = new CloudVisionProvider(
+      config({
+        model: "default-vision",
+        hausaModel: "hausa-vision",
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      }),
+    );
+
+    await provider.analyze({ image, language: "ha" });
+    await provider.analyze({ image, language: "en" });
+
+    const hausaBody = JSON.parse(String(fetchImpl.mock.calls[0][1]?.body));
+    const englishBody = JSON.parse(String(fetchImpl.mock.calls[1][1]?.body));
+    expect(hausaBody.model).toBe("hausa-vision");
+    expect(englishBody.model).toBe("default-vision");
   });
 
   it("supports text parts returned as an array", async () => {
