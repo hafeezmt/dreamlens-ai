@@ -176,7 +176,11 @@ export class CloudVisionProvider implements VisionProvider {
         body: JSON.stringify({
           model: this.config.model,
           temperature: 0.2,
-          max_tokens: 260,
+          // OpenRouter's free router may pick a reasoning model. A small
+          // token budget is consumed by hidden reasoning, leaving no visible
+          // description. Ask for low effort and leave room for the answer.
+          max_tokens: openRouter ? 1200 : 260,
+          ...(openRouter ? { reasoning: { effort: "low" } } : {}),
           messages: [
             { role: "system", content: getSystemPrompt(language) },
             {

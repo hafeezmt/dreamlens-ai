@@ -230,6 +230,12 @@ describe("CloudVisionProvider", () => {
       "HTTP-Referer": "https://github.com/hafeezmt/dreamlens-ai",
       "X-Title": "DreamLens AI",
     });
+    const body = JSON.parse(String(init?.body));
+    expect(body).toMatchObject({
+      model: "openrouter/free",
+      max_tokens: 1200,
+      reasoning: { effort: "low" },
+    });
     const serialized = JSON.stringify(init);
     expect(serialized).toContain("openrouter/free");
     expect(serialized).not.toContain("https://openrouter.ai/api/v1/chat/completions?key");
