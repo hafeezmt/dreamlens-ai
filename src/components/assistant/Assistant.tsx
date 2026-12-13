@@ -63,6 +63,7 @@ export function Assistant() {
     null,
   );
   const [announcement, setAnnouncement] = useState("");
+  const [autoStartCamera, setAutoStartCamera] = useState(false);
   const photoRef = useRef<Photo | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const analysingRef = useRef(false);
@@ -184,6 +185,7 @@ export function Assistant() {
   const handleCapture = useCallback(
     async (blob: Blob, options: CaptureOptions = {}) => {
       if (!options.continuous) {
+        setAutoStartCamera(false);
         replacePhoto(blob);
         setAnnouncement(t.camera.captured);
       }
@@ -206,6 +208,8 @@ export function Assistant() {
     setErrorCode(null);
     setRetryAfterSeconds(null);
     setAnalysisState("idle");
+    // Retaking should not make the user press "Start camera" again.
+    setAutoStartCamera(true);
     setAnnouncement(t.camera.stopped);
   }, [t]);
 
@@ -386,7 +390,11 @@ export function Assistant() {
                 <p className="text-sm text-muted">{t.photo.privacyNotice}</p>
               </div>
             ) : (
-              <CameraPanel onCapture={handleCapture} busy={analysisState === "loading"} />
+              <CameraPanel
+                onCapture={handleCapture}
+                busy={analysisState === "loading"}
+                autoStart={autoStartCamera}
+              />
             )}
           </CardContent>
         </Card>

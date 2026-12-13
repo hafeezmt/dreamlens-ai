@@ -8,15 +8,21 @@ import {
 import { captureVideoFrame } from "@/lib/camera/capture";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 
+const cameraMocks = vi.hoisted(() => ({
+  start: vi.fn(),
+  stop: vi.fn(),
+  switchCamera: vi.fn(),
+}));
+
 vi.mock("@/hooks/useCamera", () => ({
   useCamera: () => ({
     status: "active",
     errorKey: null,
     facingMode: "environment",
     hasMultipleCameras: true,
-    start: vi.fn(),
-    stop: vi.fn(),
-    switchCamera: vi.fn(),
+    start: cameraMocks.start,
+    stop: cameraMocks.stop,
+    switchCamera: cameraMocks.switchCamera,
   }),
 }));
 
@@ -129,6 +135,21 @@ describe("CameraPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /stop scanning/i }));
     expect(screen.getByText(/continuous scanning stopped/i)).toBeInTheDocument();
+  });
+
+  it("starts the camera automatically when returning to retake", () => {
+    render(
+      <LanguageProvider>
+        <CameraPanel onCapture={vi.fn()} autoStart />
+      </LanguageProvider>,
+    );
+
+    expect(cameraMocks.start).toHaveBeenCalledOnce();
+  });
+
+  it("does not start the camera automatically unless asked", () => {
+    renderPanel();
+    expect(cameraMocks.start).not.toHaveBeenCalled();
   });
 
   it("keeps the primary action disabled while an analysis is busy", () => {

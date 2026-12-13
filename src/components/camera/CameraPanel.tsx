@@ -28,12 +28,15 @@ export interface CaptureOptions {
 export function CameraPanel({
   onCapture,
   busy = false,
+  autoStart = false,
 }: {
   onCapture: (
     blob: Blob,
     options?: CaptureOptions,
   ) => boolean | void | Promise<boolean | void>;
   busy?: boolean;
+  /** Start the camera immediately, for example after choosing to retake. */
+  autoStart?: boolean;
 }) {
   const { t, format } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -51,10 +54,20 @@ export function CameraPanel({
   } | null>(null);
   const inFlight = useRef(false);
   const busyRef = useRef(busy);
+  const autoStarted = useRef(false);
+  const startCamera = camera.start;
 
   useEffect(() => {
     busyRef.current = busy;
   }, [busy]);
+
+  useEffect(() => {
+    if (!autoStart || autoStarted.current) {
+      return;
+    }
+    autoStarted.current = true;
+    void startCamera();
+  }, [autoStart, startCamera]);
 
   const isActive = camera.status === "active";
   const isStarting = camera.status === "starting";

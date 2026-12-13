@@ -49,9 +49,10 @@ test("offers retake after a capture", async ({ page }) => {
   ).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: /retake photo/i }).click();
+  // Retaking restarts the camera automatically; no second manual start.
   await expect(
-    page.getByRole("button", { name: /start camera/i }),
-  ).toBeVisible();
+    page.getByRole("button", { name: /describe what i see/i }),
+  ).toBeVisible({ timeout: 15_000 });
 });
 
 test("continuous scanning is opt-in and disclosed", async ({ page }) => {
