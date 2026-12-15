@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AnalysisResult } from "@/components/assistant/AnalysisResult";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { VoiceControls } from "@/components/voice/VoiceControls";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 
@@ -29,6 +30,35 @@ describe("LanguageSelector", () => {
     expect(select).toHaveValue("ha");
     expect(window.localStorage.getItem("dreamlens.language")).toBe("ha");
     await waitFor(() => expect(document.documentElement.lang).toBe("ha"));
+  });
+});
+
+describe("InstallPrompt", () => {
+  it("appears only when the browser offers installation and triggers it", async () => {
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <InstallPrompt />
+      </LanguageProvider>,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: /install app/i }),
+    ).not.toBeInTheDocument();
+
+    const prompt = vi.fn(async () => undefined);
+    const event = new Event("beforeinstallprompt");
+    Object.assign(event, {
+      prompt,
+      userChoice: Promise.resolve({ outcome: "accepted" }),
+    });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+
+    const button = screen.getByRole("button", { name: /install app/i });
+    await user.click(button);
+    expect(prompt).toHaveBeenCalledOnce();
   });
 });
 

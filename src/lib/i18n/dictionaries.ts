@@ -16,6 +16,9 @@ export const en = {
     cancel: "Cancel",
     close: "Close",
   },
+  install: {
+    action: "Install app",
+  },
   brand: {
     name: "DreamLens AI",
     tagline: "See the world through sound.",
@@ -341,6 +344,9 @@ export const ha: Dictionary = {
   common: {
     cancel: "Soke",
     close: "Rufe",
+  },
+  install: {
+    action: "Shigar da manhaja",
   },
   brand: {
     name: "DreamLens AI",

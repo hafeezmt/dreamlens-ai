@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { OfflineBadge } from "@/components/layout/OfflineBadge";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export function Header() {
@@ -29,6 +30,7 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <OfflineBadge />
+          <InstallPrompt />
           <LanguageSelector />
         </div>
       </div>
