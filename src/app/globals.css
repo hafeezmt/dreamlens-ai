@@ -49,6 +49,21 @@ body {
   outline-offset: 2px;
 }
 
+/* Increase separation for users who ask the system for more contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-panel: #060d19;
+    --color-panel-2: #0b1526;
+    --color-line: #5b6f94;
+    --color-muted: #dbe5f5;
+    --color-accent: #a9caff;
+  }
+
+  :focus-visible {
+    outline-width: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
