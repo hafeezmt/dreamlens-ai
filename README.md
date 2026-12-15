@@ -32,6 +32,9 @@ DreamLens AI is a production-minded PWA with:
 - Real on-device inference with an explicitly installed, SHA-256-verified model.
 - An honest provider orchestrator that never invents a description.
 - Image validation by size, MIME type, and file signature.
+- An upload fallback when no camera is available.
+- Copyable descriptions, adjustable speaking speed, and pause/resume speech.
+- An install prompt when the browser supports installing the PWA.
 - Installable offline app shell with no caching of photos or API responses.
 
 ## Features
@@ -49,8 +52,9 @@ DreamLens AI is a production-minded PWA with:
   Transformers.js and ONNX Runtime Web in a dedicated worker. The model is
   English-only, about 237 MB of model files plus 40 MB of runtime, and is
   installed only when the user asks.
-- **Speech synthesis** with automatic read-aloud, play/stop controls, and clear
-  fallbacks when a Hausa voice is not installed.
+- **Speech synthesis** with automatic read-aloud, pause/resume/stop controls,
+  three speaking speeds, and clear fallbacks when a Hausa voice is not
+  installed.
 - **Hybrid provider architecture**: cloud first when online and configured,
   then an installed on-device model (loaded on demand), then a clear
   "unavailable" message. The result always states which provider was used.
@@ -212,7 +216,7 @@ npm run build      # production build
 npm start          # production server
 npm run lint       # ESLint
 npm run typecheck  # TypeScript, no emit
-npm test           # Vitest suite (101 tests)
+npm test           # Vitest suite (109 tests)
 npm run test:watch # watch mode
 npm run test:e2e   # Playwright browser tests (builds and starts the app)
 npm run verify:local # download and verify pinned model hashes (about 237 MB)
@@ -267,7 +271,7 @@ Verified locally on 2026-12-11:
 Typecheck: passed
 Lint:      passed (0 errors)
 Unit:      Test Files 15 passed (15)
-           Tests      101 passed (101)
+           Tests      109 passed (109)
 Build:     passed
 E2E:       10 passed
 ```
