@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AnalysisResult } from "@/components/assistant/AnalysisResult";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { VoiceControls } from "@/components/voice/VoiceControls";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
@@ -28,6 +29,29 @@ describe("LanguageSelector", () => {
     expect(select).toHaveValue("ha");
     expect(window.localStorage.getItem("dreamlens.language")).toBe("ha");
     await waitFor(() => expect(document.documentElement.lang).toBe("ha"));
+  });
+});
+
+describe("AnalysisResult", () => {
+  it("shows how long the user has been waiting", () => {
+    render(
+      <LanguageProvider>
+        <AnalysisResult
+          state="loading"
+          analysis={null}
+          provider="cloud"
+          errorCode={null}
+          retryAfterSeconds={null}
+          elapsedSeconds={7}
+          onRetry={vi.fn()}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByText(/waiting 7 seconds/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /cloud ai is describing/i }),
+    ).toBeInTheDocument();
   });
 });
 

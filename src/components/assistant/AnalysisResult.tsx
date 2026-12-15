@@ -32,6 +32,7 @@ export function AnalysisResult({
   provider,
   errorCode,
   retryAfterSeconds,
+  elapsedSeconds = 0,
   onRetry,
 }: {
   state: AnalysisState;
@@ -39,6 +40,7 @@ export function AnalysisResult({
   provider: ProviderMode | null;
   errorCode: AIErrorCode | null;
   retryAfterSeconds: number | null;
+  elapsedSeconds?: number;
   onRetry: () => void;
 }) {
   const { t, format } = useLanguage();
@@ -113,6 +115,11 @@ export function AnalysisResult({
                     ? t.analysis.loadingLocalText
                     : t.analysis.loadingChoosingText}
               </p>
+              {elapsedSeconds > 0 && (
+                <p className="text-sm font-medium text-muted">
+                  {format(t.analysis.elapsed, { seconds: elapsedSeconds })}
+                </p>
+              )}
             </div>
           )}
 

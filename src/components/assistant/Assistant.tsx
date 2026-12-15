@@ -64,6 +64,7 @@ export function Assistant() {
   );
   const [announcement, setAnnouncement] = useState("");
   const [autoStartCamera, setAutoStartCamera] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const photoRef = useRef<Photo | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const analysingRef = useRef(false);
@@ -85,6 +86,17 @@ export function Assistant() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (analysisState !== "loading") {
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [analysisState]);
 
   useEffect(() => {
     return () => {
@@ -115,6 +127,7 @@ export function Assistant() {
       const controller = new AbortController();
       abortRef.current = controller;
 
+      setElapsedSeconds(0);
       setAnalysisState("loading");
       setActiveProvider(null);
       setAnalysis(null);
@@ -421,6 +434,7 @@ export function Assistant() {
           provider={activeProvider}
           errorCode={errorCode}
           retryAfterSeconds={retryAfterSeconds}
+          elapsedSeconds={elapsedSeconds}
           onRetry={() => {
             void runAnalysis();
           }}
