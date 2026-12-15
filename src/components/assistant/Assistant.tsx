@@ -364,10 +364,7 @@ export function Assistant() {
                 </div>
 
                 {processingMessage && (
-                  <p
-                    role="status"
-                    className="flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-medium text-fg"
-                  >
+                  <p className="flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-medium text-fg">
                     <Loader2
                       aria-hidden="true"
                       className="size-4 animate-spin text-accent"

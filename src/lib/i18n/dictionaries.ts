@@ -135,6 +135,8 @@ export const en = {
     emptyTitle: "No description yet",
     emptyText:
       "Start the camera and press Describe What I See. The description will appear here as text, and can be read aloud automatically.",
+    emptyHint:
+      "Tip: when speech is available, each new description is read aloud automatically.",
     loadingTitle: "Analysing your photo",
     loadingText:
       "This usually takes 10–30 seconds with free AI models. You can cancel and retake at any time.",
@@ -463,6 +465,8 @@ export const ha: Dictionary = {
     emptyTitle: "Babu bayani tukuna",
     emptyText:
       "Fara kamara sannan danna Bayyana Abin da Nake Gani. Bayanin zai bayyana a nan a matsayin rubutu, kuma ana iya karanta shi da murya kai tsaye.",
+    emptyHint:
+      "Shawara: idan murya tana samuwa, ana karanta kowane sabon bayani da murya kai tsaye.",
     loadingTitle: "Ana nazarin hotonka",
     loadingText:
       "Wannan yakan ɗauki daƙiƙa 10–30 da samfuran AI kyauta. Kana iya sokewa ka sake ɗauka a kowane lokaci.",

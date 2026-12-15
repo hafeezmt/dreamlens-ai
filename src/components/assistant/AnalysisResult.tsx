@@ -101,6 +101,9 @@ export function AnalysisResult({
               <p className="max-w-sm text-base leading-relaxed text-muted">
                 {t.analysis.emptyText}
               </p>
+              <p className="max-w-sm text-sm leading-relaxed text-muted">
+                {t.analysis.emptyHint}
+              </p>
             </div>
           )}
 

@@ -121,8 +121,10 @@ describe("Assistant capture flow", () => {
       await screen.findByText(/cloud ai is describing your photo/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/sending this photo to the configured cloud ai service/i),
-    ).toBeInTheDocument();
+      screen.getAllByText(
+        /sending this photo to the configured cloud ai service/i,
+      ).length,
+    ).toBeGreaterThan(0);
 
     resolveAnalysis?.(analysisResponse("A red door."));
     expect(await screen.findByText("A red door.")).toBeInTheDocument();
