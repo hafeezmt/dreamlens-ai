@@ -97,6 +97,20 @@ describe("useSpeech", () => {
     expect(utterance.voice?.name).toBe("Hausa");
   });
 
+  it("applies a requested speaking rate within safe limits", () => {
+    const { result } = renderHook(() => useSpeech());
+
+    act(() => {
+      result.current.speak("A red door.", "en", 1.2);
+    });
+    expect((speak.mock.calls[0][0] as FakeUtterance).rate).toBe(1.2);
+
+    act(() => {
+      result.current.speak("A red door.", "en", 9);
+    });
+    expect((speak.mock.calls[1][0] as FakeUtterance).rate).toBe(2);
+  });
+
   it("reports when a matching voice is unavailable", () => {
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,

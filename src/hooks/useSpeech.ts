@@ -84,7 +84,7 @@ export function useSpeech() {
   }, []);
 
   const speak = useCallback(
-    (text: string, language: Language): SpeakResult => {
+    (text: string, language: Language, rate = 0.95): SpeakResult => {
       if (!isSpeechSynthesisSupported()) {
         setErrorKey("unsupported");
         return { ok: false, usedMatchingVoice: false };
@@ -104,7 +104,7 @@ export function useSpeech() {
       if (voice) {
         utterance.voice = voice;
       }
-      utterance.rate = 0.95;
+      utterance.rate = Math.min(2, Math.max(0.5, rate));
       utterance.pitch = 1;
 
       utterance.onstart = () => {

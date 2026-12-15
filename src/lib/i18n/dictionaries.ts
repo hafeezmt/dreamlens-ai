@@ -177,6 +177,10 @@ export const en = {
       "A {language} voice is not installed on this device. The description will be read with the default voice.",
     stopped: "Speech stopped.",
     failed: "Speech could not be played. The description is still available as text.",
+    rate: "Speaking speed",
+    rateSlow: "Slow",
+    rateNormal: "Normal",
+    rateFast: "Fast",
     autoSpeak: "Read new descriptions aloud automatically",
     autoSpeakHint:
       "When enabled, each new description is spoken as soon as it is ready.",
@@ -493,6 +497,10 @@ export const ha: Dictionary = {
       "Ba a shigar da muryar {language} a wannan na'urar ba. Za a karanta bayanin da muryar da ta kasance.",
     stopped: "An dakatar da magana.",
     failed: "Ba a iya kunna muryar ba. Bayanin yana nan a matsayin rubutu.",
+    rate: "Saurin magana",
+    rateSlow: "A hankali",
+    rateNormal: "Na al'ada",
+    rateFast: "Da sauri",
     autoSpeak: "Karanta sabbin bayanai da murya kai tsaye",
     autoSpeakHint:
       "Idan an kunna, ana karanta kowane sabon bayani da murya da zarar ya shirya.",

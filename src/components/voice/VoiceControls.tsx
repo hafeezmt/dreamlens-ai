@@ -10,6 +10,13 @@ import { LANGUAGE_LABELS, type Language } from "@/lib/i18n/types";
 import { hasVoiceForLanguage } from "@/lib/speech/speech";
 
 const AUTO_SPEAK_KEY = "dreamlens.auto-speak";
+const SPEECH_RATE_KEY = "dreamlens.speech-rate";
+
+const SPEECH_RATES = [
+  { value: 0.8, label: "rateSlow" },
+  { value: 0.95, label: "rateNormal" },
+  { value: 1.2, label: "rateFast" },
+] as const;
 
 function readAutoSpeak(): boolean {
   if (typeof window === "undefined") return true;
@@ -18,6 +25,18 @@ function readAutoSpeak(): boolean {
     return stored === null ? true : stored === "true";
   } catch {
     return true;
+  }
+}
+
+function readSpeechRate(): number {
+  if (typeof window === "undefined") return 0.95;
+  try {
+    const stored = Number(window.localStorage.getItem(SPEECH_RATE_KEY));
+    return SPEECH_RATES.some((option) => option.value === stored)
+      ? stored
+      : 0.95;
+  } catch {
+    return 0.95;
   }
 }
 
@@ -33,6 +52,7 @@ export function VoiceControls({
   const { stop, speak } = speech;
   const [requested, setRequested] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(readAutoSpeak);
+  const [rate, setRate] = useState(readSpeechRate);
   const spokenRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -47,6 +67,14 @@ export function VoiceControls({
   }, [autoSpeak, stop]);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(SPEECH_RATE_KEY, String(rate));
+    } catch {
+      // The preference is optional in private browsing.
+    }
+  }, [rate]);
+
+  useEffect(() => {
     stop();
     spokenRef.current = null;
   }, [text, language, stop]);
@@ -59,8 +87,8 @@ export function VoiceControls({
     if (spokenRef.current === key) return;
     spokenRef.current = key;
     setRequested(true);
-    speak(trimmed, language);
-  }, [autoSpeak, speech.supported, text, language, speak]);
+    speak(trimmed, language, rate);
+  }, [autoSpeak, speech.supported, text, language, speak, rate]);
 
   const voiceAvailable = hasVoiceForLanguage(speech.voices, language);
 
@@ -100,6 +128,22 @@ export function VoiceControls({
         </span>
       </label>
 
+      <label className="flex flex-wrap items-center gap-3 text-sm font-semibold text-fg">
+        {t.voice.rate}
+        <select
+          value={rate}
+          onChange={(event) => setRate(Number(event.target.value))}
+          disabled={!speech.supported}
+          className="min-h-11 rounded-xl border border-line bg-panel px-3 text-base font-medium text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
+        >
+          {SPEECH_RATES.map((option) => (
+            <option key={option.value} value={option.value}>
+              {t.voice[option.label]}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button
           variant="secondary"
@@ -108,7 +152,7 @@ export function VoiceControls({
           onClick={() => {
             spokenRef.current = `${language}:${text.trim()}`;
             setRequested(true);
-            speech.speak(text, language);
+            speech.speak(text, language, rate);
           }}
           disabled={!speech.supported || !text}
         >
