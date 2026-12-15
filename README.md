@@ -212,7 +212,7 @@ npm run build      # production build
 npm start          # production server
 npm run lint       # ESLint
 npm run typecheck  # TypeScript, no emit
-npm test           # Vitest suite (100 tests)
+npm test           # Vitest suite (101 tests)
 npm run test:watch # watch mode
 npm run test:e2e   # Playwright browser tests (builds and starts the app)
 npm run verify:local # download and verify pinned model hashes (about 237 MB)
@@ -267,7 +267,7 @@ Verified locally on 2026-12-11:
 Typecheck: passed
 Lint:      passed (0 errors)
 Unit:      Test Files 15 passed (15)
-           Tests      100 passed (100)
+           Tests      101 passed (101)
 Build:     passed
 E2E:       10 passed
 ```

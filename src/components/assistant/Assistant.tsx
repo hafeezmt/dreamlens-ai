@@ -239,6 +239,8 @@ export function Assistant() {
       : analysisState === "error"
         ? t.photo.errorTitle
         : t.photo.readyTitle;
+  const analysisFinished =
+    analysisState === "success" || analysisState === "error";
 
   return (
     <section
@@ -357,7 +359,18 @@ export function Assistant() {
                 )}
 
                 <div className="flex flex-col gap-3 sm:flex-row">
+                  {analysisFinished && (
+                    <Button
+                      size="lg"
+                      className="flex-1"
+                      onClick={handleRetake}
+                    >
+                      <RotateCcw aria-hidden="true" className="size-4" />
+                      {t.photo.retake}
+                    </Button>
+                  )}
                   <Button
+                    variant={analysisFinished ? "secondary" : "primary"}
                     size="lg"
                     className="flex-1"
                     onClick={() => {
@@ -377,15 +390,18 @@ export function Assistant() {
                       ? t.photo.analysing
                       : t.photo.analyse}
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    onClick={handleRetake}
-                    disabled={analysisState === "loading"}
-                  >
-                    <RotateCcw aria-hidden="true" className="size-4" />
-                    {t.photo.retake}
-                  </Button>
+                  {!analysisFinished && (
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      onClick={handleRetake}
+                    >
+                      <RotateCcw aria-hidden="true" className="size-4" />
+                      {analysisState === "loading"
+                        ? t.photo.retakeNow
+                        : t.photo.retake}
+                    </Button>
+                  )}
                 </div>
                 <p className="text-sm text-muted">{t.photo.privacyNotice}</p>
               </div>

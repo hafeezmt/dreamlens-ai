@@ -3,6 +3,22 @@ import { expect, test } from "@playwright/test";
 test("captures and describes with one press, then reports missing AI configuration", async ({
   page,
 }) => {
+  // Keep the UI test independent of any real credentials on the machine.
+  await page.route("**/api/ai/status", (route) =>
+    route.fulfill({ json: { cloudConfigured: false } }),
+  );
+  await page.route("**/api/analyze", (route) =>
+    route.fulfill({
+      status: 503,
+      json: {
+        error: {
+          code: "ai_not_configured",
+          message: "Cloud AI is not configured for this deployment.",
+        },
+      },
+    }),
+  );
+
   await page.goto("/");
 
   await page.getByRole("button", { name: /start camera/i }).click();
@@ -50,9 +66,14 @@ test("offers retake after a capture", async ({ page }) => {
 
   await page.getByRole("button", { name: /retake photo/i }).click();
   // Retaking restarts the camera automatically; no second manual start.
-  await expect(
-    page.getByRole("button", { name: /describe what i see/i }),
-  ).toBeVisible({ timeout: 15_000 });
+  const describeAgain = page.getByRole("button", {
+    name: /describe what i see/i,
+  });
+  await expect(describeAgain).toBeVisible({ timeout: 15_000 });
+
+  // A second capture must work, not just the first one.
+  await describeAgain.click();
+  await expect(page.getByRole("img", { name: /captured photo/i })).toBeVisible();
 });
 
 test("continuous scanning is opt-in and disclosed", async ({ page }) => {

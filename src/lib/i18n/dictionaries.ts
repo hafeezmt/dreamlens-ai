@@ -114,6 +114,7 @@ export const en = {
     analyse: "Describe again",
     analysing: "Describing…",
     retake: "Retake photo",
+    retakeNow: "Cancel and retake photo",
     clear: "Clear photo",
     privacyNotice:
       "When cloud AI is used, this photo is sent to the configured cloud service. When the on-device model is used, the photo stays on this device. DreamLens does not store it.",
@@ -129,10 +130,11 @@ export const en = {
     emptyText:
       "Start the camera and press Describe What I See. The description will appear here as text, and can be read aloud automatically.",
     loadingTitle: "Analysing your photo",
-    loadingText: "This can take a few seconds. Please wait.",
+    loadingText:
+      "This usually takes 10–30 seconds with free AI models. You can cancel and retake at any time.",
     loadingCloudTitle: "Cloud AI is describing your photo",
     loadingCloudText:
-      "The photo is being sent to the configured cloud AI service. This can take a few seconds.",
+      "The photo is being sent to the configured cloud AI service. Free models often take 10–30 seconds, and some take longer.",
     loadingLocalTitle: "On-device AI is describing your photo",
     loadingLocalText:
       "The photo is being processed on this device. Nothing is uploaded, and this can take longer than cloud AI.",
@@ -423,6 +425,7 @@ export const ha: Dictionary = {
     analyse: "Sake bayyanawa",
     analysing: "Ana bayyanawa…",
     retake: "Sake ɗaukar hoto",
+    retakeNow: "Soke sannan sake ɗaukar hoto",
     clear: "Share hoto",
     privacyNotice:
       "Idan an yi amfani da AI na girgije, ana aika wannan hoton zuwa AI ɗin da aka saita. Idan an yi amfani da samfurin na'ura, hoton yana kasancewa a wannan na'urar. DreamLens ba ya adana shi.",
@@ -437,10 +440,11 @@ export const ha: Dictionary = {
     emptyText:
       "Fara kamara sannan danna Bayyana Abin da Nake Gani. Bayanin zai bayyana a nan a matsayin rubutu, kuma ana iya karanta shi da murya kai tsaye.",
     loadingTitle: "Ana nazarin hotonka",
-    loadingText: "Wannan na iya ɗaukar ƴan daƙiƙa. Don Allah jira.",
+    loadingText:
+      "Wannan yakan ɗauki daƙiƙa 10–30 da samfuran AI kyauta. Kana iya sokewa ka sake ɗauka a kowane lokaci.",
     loadingCloudTitle: "AI na girgije yana bayyana hotonka",
     loadingCloudText:
-      "Ana aika hoton zuwa AI na girgije da aka saita. Wannan na iya ɗaukar ƴan daƙiƙa.",
+      "Ana aika hoton zuwa AI na girgije da aka saita. Samfuran kyauta sukan ɗauki daƙiƙa 10–30, wasu kuma fiye da haka.",
     loadingLocalTitle: "AI na na'ura yana bayyana hotonka",
     loadingLocalText:
       "Ana nazarin hoton a wannan na'urar. Ba a aika shi ko'ina, kuma yana iya ɗaukar lokaci fiye da AI na girgije.",

@@ -121,6 +121,31 @@ describe("Assistant capture flow", () => {
     expect(await screen.findByText("A red door.")).toBeInTheDocument();
   });
 
+  it("lets the user cancel a slow analysis and retake", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/ai/status") return statusResponse();
+        // Simulate a provider that never answers.
+        return new Promise<Response>(() => {});
+      }),
+    );
+
+    renderAssistant();
+    await user.click(screen.getByRole("button", { name: /test capture/i }));
+    expect(
+      await screen.findByText(/cloud ai is describing your photo/i),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /cancel and retake photo/i }),
+    );
+    expect(
+      await screen.findByRole("button", { name: /test capture/i }),
+    ).toBeInTheDocument();
+  });
+
   it("shows a rate-limit wait without fabricating a description", async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
