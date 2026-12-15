@@ -73,6 +73,19 @@ describe("CameraPanel", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("accepts an existing photo when the camera is unavailable", async () => {
+    const onCapture = renderPanel();
+    const file = new File(["jpeg"], "photo.jpg", { type: "image/jpeg" });
+
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/upload a photo/i), {
+        target: { files: [file] },
+      });
+    });
+
+    expect(onCapture).toHaveBeenCalledWith(file);
+  });
+
   it("does not scan continuously until the user explicitly enables and starts it", async () => {
     const onCapture = renderPanel();
 

@@ -75,6 +75,9 @@ export const en = {
     inUse: "The camera is being used by another app. Close it and try again.",
     cameraError: "The camera could not be started. Please try again.",
     captureFailed: "The photo could not be captured. Please try again.",
+    upload: "Upload a photo",
+    uploadHint:
+      "Use an existing photo from this device if the camera is unavailable.",
     captured: "Photo captured. Analysing it now.",
     stopped: "Camera stopped.",
     switchUnavailable: "This device has only one camera.",
@@ -386,6 +389,9 @@ export const ha: Dictionary = {
     inUse: "Wata manhaja tana amfani da kamara. Rufe ta sannan sake gwadawa.",
     cameraError: "Ba a iya kunna kamara ba. Sake gwadawa.",
     captureFailed: "Ba a iya ɗaukar hoton ba. Sake gwadawa.",
+    upload: "Loda hoto",
+    uploadHint:
+      "Yi amfani da hoton da ke cikin wannan na'urar idan kamara ba ta samuwa.",
     captured: "An ɗauki hoto. Ana nazarin sa yanzu.",
     stopped: "An dakatar da kamara.",
     switchUnavailable: "Wannan na'urar tana da kamara ɗaya kawai.",

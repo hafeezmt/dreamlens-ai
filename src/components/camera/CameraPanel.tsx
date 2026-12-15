@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   CameraOff,
+  ImagePlus,
   Loader2,
   Pause,
   Play,
@@ -40,6 +41,7 @@ export function CameraPanel({
 }) {
   const { t, format } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const camera = useCamera(videoRef);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(false);
@@ -170,6 +172,21 @@ export function CameraPanel({
   function handleStopCamera() {
     stopContinuous(false);
     camera.stop();
+  }
+
+  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Allow choosing the same file again after an error.
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    setCaptureError(null);
+    void Promise.resolve(onCapture(file)).then((outcome) => {
+      if (outcome === false) {
+        setCaptureError(t.camera.captureFailed);
+      }
+    });
   }
 
   return (
@@ -430,6 +447,27 @@ export function CameraPanel({
           {isStarting ? t.camera.starting : t.camera.start}
         </Button>
       )}
+
+      <div className="flex flex-col gap-2">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFile}
+          aria-label={t.camera.upload}
+          className="sr-only"
+        />
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={busy}
+        >
+          <ImagePlus aria-hidden="true" className="size-5" />
+          {t.camera.upload}
+        </Button>
+        <p className="text-sm text-muted">{t.camera.uploadHint}</p>
+      </div>
 
       <p className="text-sm text-muted">{t.photo.privacyNotice}</p>
     </div>
