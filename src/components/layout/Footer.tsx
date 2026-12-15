@@ -10,7 +10,42 @@ export function Footer() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:px-6">
         <p className="font-medium text-fg">{t.footer.builtFor}</p>
         <p>{t.footer.disclaimer}</p>
-        <p>
+        <nav
+          aria-label={t.footer.resources}
+          className="mt-2 flex flex-wrap gap-x-5 gap-y-2"
+        >
+          <a
+            href="#how-it-works"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+          >
+            {t.nav.howItWorks}
+          </a>
+          <a
+            href="#privacy"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+          >
+            {t.nav.privacy}
+          </a>
+          <a
+            href="https://github.com/hafeezmt/dreamlens-ai/blob/main/docs/CLOUD_AI_SETUP.md"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+          >
+            {t.footer.cloudSetup}
+          </a>
+          <a
+            href="https://github.com/hafeezmt/dreamlens-ai/blob/main/docs/LOCAL_AI_SETUP.md"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+          >
+            {t.footer.localSetup}
+          </a>
+          <a
+            href="https://github.com/hafeezmt/dreamlens-ai"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+          >
+            {t.footer.github}
+          </a>
+        </nav>
+        <p className="mt-2">
           © 2026 {t.brand.name}
         </p>
       </div>
