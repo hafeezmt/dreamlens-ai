@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Cloud,
@@ -48,6 +48,15 @@ export function AnalysisResult({
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state === "success" || state === "error") {
+      // Move the reading position to the new result instead of leaving focus
+      // on a button that may no longer exist.
+      resultRef.current?.focus();
+    }
+  }, [state, analysis?.description, errorCode]);
 
   async function copyDescription() {
     if (!analysis) return;
@@ -79,7 +88,7 @@ export function AnalysisResult({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5">
-        <div>
+        <div ref={resultRef} tabIndex={-1} className="focus:outline-none">
           {state === "idle" && (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
               <MessageSquareText

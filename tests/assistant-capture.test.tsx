@@ -128,6 +128,23 @@ describe("Assistant capture flow", () => {
     expect(await screen.findByText("A red door.")).toBeInTheDocument();
   });
 
+  it("moves focus to a finished description", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/ai/status") return statusResponse();
+        return analysisResponse("A lamp beside a bed.");
+      }),
+    );
+
+    renderAssistant();
+    await user.click(screen.getByRole("button", { name: /test capture/i }));
+    const description = await screen.findByText("A lamp beside a bed.");
+
+    expect(description.closest("[tabindex='-1']")).toHaveFocus();
+  });
+
   it("copies a finished description and confirms it", async () => {
     const user = userEvent.setup();
     // user-event installs its own clipboard stub; use ours for the assertion.
