@@ -149,6 +149,9 @@ export const en = {
     providerNone: "Not analysed",
     providerLabel: "Provider",
     modelLabel: "Model",
+    copy: "Copy description",
+    copied: "Description copied.",
+    copyFailed: "The description could not be copied.",
     languageLabel: "Description language",
     localEnglishOnly:
       "The on-device model is English-only, so this description is in English. Install cloud AI for Hausa descriptions.",
@@ -462,6 +465,9 @@ export const ha: Dictionary = {
     providerNone: "Ba a nazari ba",
     providerLabel: "Mai bayarwa",
     modelLabel: "Samfuri",
+    copy: "Kwafi bayanin",
+    copied: "An kwafi bayanin.",
+    copyFailed: "Ba a iya kwafin bayanin ba.",
     languageLabel: "Harshen bayani",
     localEnglishOnly:
       "Samfurin na'ura yana bayyana hotuna cikin Turanci kawai, don haka wannan bayanin cikin Turanci ne. Shigar da AI na girgije don bayanin Hausa.",

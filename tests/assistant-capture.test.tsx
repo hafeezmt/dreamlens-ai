@@ -38,6 +38,8 @@ function analysisResponse(description: string) {
   );
 }
 
+const clipboardWrite = vi.fn(async () => undefined);
+
 function renderAssistant() {
   return render(
     <LanguageProvider>
@@ -55,6 +57,11 @@ beforeEach(() => {
   Object.defineProperty(URL, "revokeObjectURL", {
     configurable: true,
     value: vi.fn(),
+  });
+  clipboardWrite.mockClear();
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: clipboardWrite },
   });
 });
 
@@ -119,6 +126,35 @@ describe("Assistant capture flow", () => {
 
     resolveAnalysis?.(analysisResponse("A red door."));
     expect(await screen.findByText("A red door.")).toBeInTheDocument();
+  });
+
+  it("copies a finished description and confirms it", async () => {
+    const user = userEvent.setup();
+    // user-event installs its own clipboard stub; use ours for the assertion.
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: clipboardWrite },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/ai/status") return statusResponse();
+        return analysisResponse("A cup on a table.");
+      }),
+    );
+
+    renderAssistant();
+    await user.click(screen.getByRole("button", { name: /test capture/i }));
+    await screen.findByText("A cup on a table.");
+
+    await user.click(
+      screen.getByRole("button", { name: /copy description/i }),
+    );
+
+    expect(clipboardWrite).toHaveBeenCalledWith("A cup on a table.");
+    expect(screen.getAllByText(/description copied/i).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it("lets the user cancel a slow analysis and retake", async () => {

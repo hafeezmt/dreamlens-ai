@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertTriangle,
   Cloud,
+  Copy,
   Cpu,
   Loader2,
   MessageSquareText,
@@ -41,6 +43,25 @@ export function AnalysisResult({
 }) {
   const { t, format } = useLanguage();
   const activeProvider = analysis?.provider ?? provider;
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  );
+
+  async function copyDescription() {
+    if (!analysis) return;
+    try {
+      if (
+        typeof navigator === "undefined" ||
+        !navigator.clipboard?.writeText
+      ) {
+        throw new Error("Clipboard unavailable");
+      }
+      await navigator.clipboard.writeText(analysis.description);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+  }
 
   return (
     <Card aria-labelledby="analysis-heading" aria-busy={state === "loading"}>
@@ -142,7 +163,26 @@ export function AnalysisResult({
                   <RotateCcw aria-hidden="true" className="size-4" />
                   {t.photo.analyse}
                 </Button>
+                <Button
+                  variant="ghost"
+                  size="md"
+                  onClick={() => {
+                    void copyDescription();
+                  }}
+                >
+                  <Copy aria-hidden="true" className="size-4" />
+                  {copyState === "copied"
+                    ? t.analysis.copied
+                    : t.analysis.copy}
+                </Button>
               </div>
+              <p aria-live="polite" className="sr-only">
+                {copyState === "copied"
+                  ? t.analysis.copied
+                  : copyState === "failed"
+                    ? t.analysis.copyFailed
+                    : ""}
+              </p>
               {analysis.noticeCode === "local_english_only" && (
                 <p className="rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm leading-relaxed text-warn">
                   {t.analysis.localEnglishOnly}
