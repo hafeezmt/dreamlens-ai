@@ -53,16 +53,30 @@ test("captures and describes with one press, then reports missing AI configurati
 });
 
 test("offers retake after a capture", async ({ page }) => {
+  // Deterministic result: this test covers the retake flow, not provider luck.
+  await page.route("**/api/ai/status", (route) =>
+    route.fulfill({ json: { cloudConfigured: true } }),
+  );
+  await page.route("**/api/analyze", (route) =>
+    route.fulfill({
+      json: {
+        description: "A test scene with a chair.",
+        provider: "cloud",
+        language: "en",
+        model: "test-model",
+      },
+    }),
+  );
+
   await page.goto("/");
   await page.getByRole("button", { name: /start camera/i }).click();
   await page
     .getByRole("button", { name: /describe what i see/i })
     .click({ timeout: 15_000 });
 
-  // Retake is enabled once the analysis has finished (successfully or not).
-  await expect(
-    page.getByRole("heading", { name: /the image could not be analysed/i }),
-  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("A test scene with a chair.")).toBeVisible({
+    timeout: 20_000,
+  });
 
   await page.getByRole("button", { name: /retake photo/i }).click();
   // Retaking restarts the camera automatically; no second manual start.
