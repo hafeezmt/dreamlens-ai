@@ -198,11 +198,9 @@ export function CameraPanel({
           playsInline
           autoPlay
           aria-label={t.camera.previewLabel}
-          className={
-            isActive || isStarting
-              ? "size-full object-cover"
-              : "invisible size-full"
-          }
+          className={`size-full object-cover ${
+            camera.facingMode === "user" ? "-scale-x-100" : ""
+          } ${isActive || isStarting ? "" : "invisible"}`}
         >
           <track kind="captions" />
         </video>

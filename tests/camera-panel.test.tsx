@@ -12,13 +12,14 @@ const cameraMocks = vi.hoisted(() => ({
   start: vi.fn(),
   stop: vi.fn(),
   switchCamera: vi.fn(),
+  facingMode: "environment" as "environment" | "user",
 }));
 
 vi.mock("@/hooks/useCamera", () => ({
   useCamera: () => ({
     status: "active",
     errorKey: null,
-    facingMode: "environment",
+    facingMode: cameraMocks.facingMode,
     hasMultipleCameras: true,
     start: cameraMocks.start,
     stop: cameraMocks.stop,
@@ -48,6 +49,7 @@ function renderPanel(
 
 beforeEach(() => {
   vi.useFakeTimers();
+  cameraMocks.facingMode = "environment";
 });
 
 afterEach(() => {
@@ -148,6 +150,22 @@ describe("CameraPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /stop scanning/i }));
     expect(screen.getByText(/continuous scanning stopped/i)).toBeInTheDocument();
+  });
+
+  it("mirrors only the live preview when using the front camera", () => {
+    cameraMocks.facingMode = "user";
+    renderPanel();
+
+    expect(screen.getByLabelText(/live camera preview/i)).toHaveClass(
+      "-scale-x-100",
+    );
+  });
+
+  it("does not mirror the rear camera preview", () => {
+    renderPanel();
+    expect(screen.getByLabelText(/live camera preview/i)).not.toHaveClass(
+      "-scale-x-100",
+    );
   });
 
   it("starts the camera automatically when returning to retake", () => {
