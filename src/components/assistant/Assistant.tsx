@@ -158,6 +158,11 @@ export function Assistant() {
             onProvider: (provider) => {
               if (!controller.signal.aborted) {
                 setActiveProvider(provider);
+                setAnnouncement(
+                  provider === "cloud"
+                    ? t.photo.cloudProcessing
+                    : t.photo.localProcessing,
+                );
               }
             },
           },
