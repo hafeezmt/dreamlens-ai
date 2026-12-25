@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AnalysisResult } from "@/components/assistant/AnalysisResult";
+import { Footer } from "@/components/layout/Footer";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { VoiceControls } from "@/components/voice/VoiceControls";
@@ -229,6 +230,26 @@ describe("VoiceControls", () => {
     } finally {
       vi.unstubAllGlobals();
       delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+    }
+  });
+});
+
+describe("Footer", () => {
+  it("opens external resource links safely in a new tab", () => {
+    render(
+      <LanguageProvider>
+        <Footer />
+      </LanguageProvider>,
+    );
+
+    const externalLinks = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href")?.startsWith("https://"));
+
+    expect(externalLinks).toHaveLength(3);
+    for (const link of externalLinks) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
   });
 });

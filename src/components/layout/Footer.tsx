@@ -28,18 +28,24 @@ export function Footer() {
           </a>
           <a
             href="https://github.com/hafeezmt/dreamlens-ai/blob/main/docs/CLOUD_AI_SETUP.md"
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
           >
             {t.footer.cloudSetup}
           </a>
           <a
             href="https://github.com/hafeezmt/dreamlens-ai/blob/main/docs/LOCAL_AI_SETUP.md"
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
           >
             {t.footer.localSetup}
           </a>
           <a
             href="https://github.com/hafeezmt/dreamlens-ai"
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
           >
             {t.footer.github}
