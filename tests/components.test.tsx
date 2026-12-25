@@ -83,6 +83,59 @@ describe("AnalysisResult", () => {
       screen.getByRole("heading", { name: /cloud ai is describing/i }),
     ).toBeInTheDocument();
   });
+
+  it("resets copy confirmation when a new description arrives", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const { rerender } = render(
+      <LanguageProvider>
+        <AnalysisResult
+          state="success"
+          analysis={{
+            description: "First description.",
+            provider: "cloud",
+            language: "en",
+          }}
+          provider="cloud"
+          errorCode={null}
+          retryAfterSeconds={null}
+          onRetry={vi.fn()}
+        />
+      </LanguageProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /copy description/i }));
+    expect(writeText).toHaveBeenCalledWith("First description.");
+    expect(
+      screen.getByRole("button", { name: /copied/i }),
+    ).toBeInTheDocument();
+
+    rerender(
+      <LanguageProvider>
+        <AnalysisResult
+          state="success"
+          analysis={{
+            description: "Second description.",
+            provider: "cloud",
+            language: "en",
+          }}
+          provider="cloud"
+          errorCode={null}
+          retryAfterSeconds={null}
+          onRetry={vi.fn()}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(
+      screen.getByRole("button", { name: /copy description/i }),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("VoiceControls", () => {

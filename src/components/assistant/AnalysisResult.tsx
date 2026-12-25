@@ -45,10 +45,21 @@ export function AnalysisResult({
 }) {
   const { t, format } = useLanguage();
   const activeProvider = analysis?.provider ?? provider;
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
-    "idle",
-  );
+  const [copyState, setCopyState] = useState<{
+    description: string;
+    status: "copied" | "failed";
+  } | null>(null);
+  const copyStatus =
+    analysis && copyState?.description === analysis.description
+      ? copyState.status
+      : "idle";
   const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!copyState) return;
+    const timer = setTimeout(() => setCopyState(null), 3000);
+    return () => clearTimeout(timer);
+  }, [copyState]);
 
   useEffect(() => {
     if (state === "success" || state === "error") {
@@ -68,9 +79,9 @@ export function AnalysisResult({
         throw new Error("Clipboard unavailable");
       }
       await navigator.clipboard.writeText(analysis.description);
-      setCopyState("copied");
+      setCopyState({ description: analysis.description, status: "copied" });
     } catch {
-      setCopyState("failed");
+      setCopyState({ description: analysis.description, status: "failed" });
     }
   }
 
@@ -190,15 +201,15 @@ export function AnalysisResult({
                   }}
                 >
                   <Copy aria-hidden="true" className="size-4" />
-                  {copyState === "copied"
+                  {copyStatus === "copied"
                     ? t.analysis.copied
                     : t.analysis.copy}
                 </Button>
               </div>
               <p aria-live="polite" className="sr-only">
-                {copyState === "copied"
+                {copyStatus === "copied"
                   ? t.analysis.copied
-                  : copyState === "failed"
+                  : copyStatus === "failed"
                     ? t.analysis.copyFailed
                     : ""}
               </p>
