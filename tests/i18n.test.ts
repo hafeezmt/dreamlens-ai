@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { AIErrorCode } from "@/lib/ai/types";
 import { dictionaries, en, formatMessage } from "@/lib/i18n/dictionaries";
+import { errorMessageKey } from "@/lib/i18n/error-messages";
 import { isLanguage, LANGUAGE_LABELS, LANGUAGES } from "@/lib/i18n/types";
 
 function keyPaths(value: unknown, prefix = ""): string[] {
@@ -56,5 +58,32 @@ describe("translations", () => {
     expect(en.privacy.limitations).toMatch(/not a substitute|Never use/i);
     expect(dictionaries.ha.privacy.limitations).toContain("Kada");
     expect(en.hero.disclaimer).toContain("not a replacement");
+  });
+});
+
+describe("errorMessageKey", () => {
+  it("maps every AIErrorCode to a non-empty message in both languages", () => {
+    const codes: AIErrorCode[] = [
+      "ai_not_configured",
+      "network_error",
+      "provider_error",
+      "provider_timeout",
+      "rate_limited",
+      "image_too_large",
+      "unsupported_type",
+      "invalid_image",
+      "empty_image",
+      "local_unavailable",
+      "local_loading",
+      "local_model_error",
+      "unknown",
+    ];
+
+    for (const code of codes) {
+      const key = errorMessageKey(code);
+      expect(dictionaries.en.errors[key].trim()).not.toBe("");
+      expect(dictionaries.ha.errors[key].trim()).not.toBe("");
+    }
+    expect(errorMessageKey("empty_image")).toBe("invalid_image");
   });
 });
