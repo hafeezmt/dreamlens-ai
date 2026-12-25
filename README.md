@@ -32,16 +32,18 @@ DreamLens AI is a production-minded PWA with:
 - Real on-device inference with an explicitly installed, SHA-256-verified model.
 - An honest provider orchestrator that never invents a description.
 - Image validation by size, MIME type, and file signature.
-- An upload fallback when no camera is available.
+- An upload and drag-and-drop fallback when no camera is available.
 - Copyable descriptions, adjustable speaking speed, and pause/resume speech.
+- Cancellable analysis requests and a `Ctrl+Enter` / `Cmd+Enter` capture shortcut.
 - An install prompt when the browser supports installing the PWA.
 - Installable offline app shell with no caching of photos or API responses.
 
 ## Features
 
 - **One-step camera capture** with rear-camera preference, camera switching,
-  retake, and full stream cleanup. Pressing **Describe What I See** captures the
-  current frame and starts analysis immediately.
+  retake, `Ctrl+Enter` / `Cmd+Enter` keyboard shortcut, and full stream cleanup.
+  Pressing **Describe What I See** captures the current frame and starts
+  analysis immediately, with a cancel option while waiting.
 - **Optional continuous scanning** that is off by default, requires an explicit
   enable + start action, runs at a chosen 5/10/20-second interval, pauses and
   stops on demand, and stops automatically after ten scans. The disclosure says
