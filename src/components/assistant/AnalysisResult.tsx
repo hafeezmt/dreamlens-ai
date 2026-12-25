@@ -10,6 +10,7 @@ import {
   MessageSquareText,
   RotateCcw,
   Sparkles,
+  X,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ export function AnalysisResult({
   retryAfterSeconds,
   elapsedSeconds = 0,
   onRetry,
+  onCancel,
 }: {
   state: AnalysisState;
   analysis: AIAnalysis | null;
@@ -42,6 +44,7 @@ export function AnalysisResult({
   retryAfterSeconds: number | null;
   elapsedSeconds?: number;
   onRetry: () => void;
+  onCancel?: () => void;
 }) {
   const { t, format } = useLanguage();
   const activeProvider = analysis?.provider ?? provider;
@@ -142,6 +145,12 @@ export function AnalysisResult({
                 <p className="text-sm font-medium text-muted">
                   {format(t.analysis.elapsed, { seconds: elapsedSeconds })}
                 </p>
+              )}
+              {onCancel && (
+                <Button variant="secondary" size="md" onClick={onCancel}>
+                  <X aria-hidden="true" className="size-4" />
+                  {t.analysis.cancel}
+                </Button>
               )}
             </div>
           )}

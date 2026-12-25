@@ -136,6 +136,28 @@ describe("AnalysisResult", () => {
       screen.getByRole("button", { name: /copy description/i }),
     ).toBeInTheDocument();
   });
+
+  it("renders a cancel button while loading when onCancel is provided", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+
+    render(
+      <LanguageProvider>
+        <AnalysisResult
+          state="loading"
+          analysis={null}
+          provider="cloud"
+          errorCode={null}
+          retryAfterSeconds={null}
+          onRetry={vi.fn()}
+          onCancel={onCancel}
+        />
+      </LanguageProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /cancel analysis/i }));
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
 });
 
 describe("VoiceControls", () => {

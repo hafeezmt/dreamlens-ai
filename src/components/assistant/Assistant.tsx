@@ -237,6 +237,15 @@ export function Assistant() {
     await analyzeBlob(current.blob);
   }, [analyzeBlob]);
 
+  const cancelAnalysis = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    analysingRef.current = false;
+    setActiveProvider(null);
+    setAnalysisState("idle");
+    setAnnouncement(t.analysis.cancelled);
+  }, [t]);
+
   const showSetupNotice =
     cloudConfigured === false && !local.status.installed;
   const localReady =
@@ -440,6 +449,7 @@ export function Assistant() {
           onRetry={() => {
             void runAnalysis();
           }}
+          onCancel={cancelAnalysis}
         />
       </div>
 
