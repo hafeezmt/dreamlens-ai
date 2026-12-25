@@ -178,4 +178,57 @@ describe("VoiceControls", () => {
       screen.getByRole("button", { name: /stop speaking/i }),
     ).toBeDisabled();
   });
+
+  it("re-speaks at the new speed when speaking speed changes during playback", async () => {
+    const user = userEvent.setup();
+    const spokenRates: number[] = [];
+    const speakMock = vi.fn((utterance: { rate: number; onstart?: () => void }) => {
+      spokenRates.push(utterance.rate);
+      utterance.onstart?.();
+    });
+
+    class MockUtterance {
+      text: string;
+      lang = "";
+      rate = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      onstart: (() => void) | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        getVoices: () => [{ lang: "en-US", name: "English" }],
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        speak: speakMock,
+        cancel: vi.fn(),
+        pause: vi.fn(),
+        resume: vi.fn(),
+      },
+    });
+
+    try {
+      render(
+        <LanguageProvider>
+          <VoiceControls text="A table beside a window." language="en" />
+        </LanguageProvider>,
+      );
+
+      const select = screen.getByLabelText(/speaking speed/i);
+      await user.selectOptions(select, "1.2");
+
+      expect(spokenRates).toContain(1.2);
+      expect(window.localStorage.getItem("dreamlens.speech-rate")).toBe("1.2");
+    } finally {
+      vi.unstubAllGlobals();
+      delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+    }
+  });
 });

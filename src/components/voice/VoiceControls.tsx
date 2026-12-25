@@ -132,7 +132,15 @@ export function VoiceControls({
         {t.voice.rate}
         <select
           value={rate}
-          onChange={(event) => setRate(Number(event.target.value))}
+          onChange={(event) => {
+            const nextRate = Number(event.target.value);
+            setRate(nextRate);
+            if (speech.speaking && !speech.paused && text.trim()) {
+              spokenRef.current = `${language}:${text.trim()}`;
+              setRequested(true);
+              speech.speak(text, language, nextRate);
+            }
+          }}
           disabled={!speech.supported}
           className="min-h-11 rounded-xl border border-line bg-panel px-3 text-base font-medium text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
         >
