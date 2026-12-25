@@ -194,4 +194,15 @@ describe("CameraPanel", () => {
       screen.getByRole("button", { name: /describing/i }),
     ).toBeDisabled();
   });
+
+  it("triggers capture with Ctrl+Enter when the camera is active", async () => {
+    const onCapture = renderPanel();
+
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "Enter", ctrlKey: true });
+    });
+
+    expect(captureVideoFrame).toHaveBeenCalledOnce();
+    expect(onCapture).toHaveBeenCalledOnce();
+  });
 });

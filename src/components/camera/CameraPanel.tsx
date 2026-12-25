@@ -162,6 +162,22 @@ export function CameraPanel({
     t,
   ]);
 
+  useEffect(() => {
+    if (!isActive) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Enter" || (!event.ctrlKey && !event.metaKey)) {
+        return;
+      }
+      if (busyRef.current || inFlight.current) {
+        return;
+      }
+      event.preventDefault();
+      void runCapture(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isActive, runCapture]);
+
   function startContinuous() {
     setScanCount(0);
     setContinuousPaused(false);
@@ -252,6 +268,7 @@ export function CameraPanel({
               void runCapture(false);
             }}
             disabled={capturing || busy}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
             className="w-full"
           >
             {capturing || busy ? (
