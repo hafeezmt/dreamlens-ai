@@ -205,4 +205,18 @@ describe("CameraPanel", () => {
     expect(captureVideoFrame).toHaveBeenCalledOnce();
     expect(onCapture).toHaveBeenCalledOnce();
   });
+
+  it("accepts a dropped image file", async () => {
+    const onCapture = renderPanel();
+    const file = new File(["jpeg"], "dropped.jpg", { type: "image/jpeg" });
+    const preview = screen.getByLabelText(/live camera preview/i);
+
+    await act(async () => {
+      fireEvent.drop(preview, {
+        dataTransfer: { files: [file] },
+      });
+    });
+
+    expect(onCapture).toHaveBeenCalledWith(file);
+  });
 });

@@ -45,6 +45,7 @@ export function CameraPanel({
   const camera = useCamera(videoRef);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [continuousEnabled, setContinuousEnabled] = useState(false);
   const [continuousRunning, setContinuousRunning] = useState(false);
   const [continuousPaused, setContinuousPaused] = useState(false);
@@ -190,11 +191,8 @@ export function CameraPanel({
     camera.stop();
   }
 
-  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    // Allow choosing the same file again after an error.
-    event.target.value = "";
-    if (!file) {
+  function submitFile(file: File | undefined) {
+    if (!file || busyRef.current || inFlight.current) {
       return;
     }
     setCaptureError(null);
@@ -205,8 +203,43 @@ export function CameraPanel({
     });
   }
 
+  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Allow choosing the same file again after an error.
+    event.target.value = "";
+    submitFile(file);
+  }
+
+  function handleDragOver(event: React.DragEvent<HTMLDivElement>) {
+    if (busy || capturing) return;
+    event.preventDefault();
+    setIsDragging(true);
+  }
+
+  function handleDragLeave(event: React.DragEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragging(false);
+    }
+  }
+
+  function handleDrop(event: React.DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file && (!file.type || file.type.startsWith("image/"))) {
+      submitFile(file);
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className={`flex flex-col gap-4 rounded-xl transition-colors ${
+        isDragging ? "ring-2 ring-accent/70 bg-accent/5" : ""
+      }`}
+    >
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-black">
         <video
           ref={videoRef}
