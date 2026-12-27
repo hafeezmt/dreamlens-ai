@@ -147,7 +147,12 @@ export function AnalysisResult({
                 </p>
               )}
               {onCancel && (
-                <Button variant="secondary" size="md" onClick={onCancel}>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={onCancel}
+                  aria-keyshortcuts="Escape"
+                >
                   <X aria-hidden="true" className="size-4" />
                   {t.analysis.cancel}
                 </Button>

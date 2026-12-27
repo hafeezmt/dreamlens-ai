@@ -246,6 +246,20 @@ export function Assistant() {
     setAnnouncement(t.analysis.cancelled);
   }, [t]);
 
+  useEffect(() => {
+    if (analysisState !== "loading") {
+      return;
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        cancelAnalysis();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [analysisState, cancelAnalysis]);
+
   const showSetupNotice =
     cloudConfigured === false && !local.status.installed;
   const localReady =

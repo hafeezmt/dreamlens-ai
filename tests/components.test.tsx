@@ -156,7 +156,11 @@ describe("AnalysisResult", () => {
       </LanguageProvider>,
     );
 
-    await user.click(screen.getByRole("button", { name: /cancel analysis/i }));
+    const cancelButton = screen.getByRole("button", {
+      name: /cancel analysis/i,
+    });
+    expect(cancelButton).toHaveAttribute("aria-keyshortcuts", "Escape");
+    await user.click(cancelButton);
     expect(onCancel).toHaveBeenCalledOnce();
   });
 });
