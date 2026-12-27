@@ -16,13 +16,13 @@ export function Footer() {
         >
           <a
             href="#how-it-works"
-            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
           >
             {t.nav.howItWorks}
           </a>
           <a
             href="#privacy"
-            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
           >
             {t.nav.privacy}
           </a>
@@ -30,7 +30,7 @@ export function Footer() {
             href="https://github.com/hafeezmt/dreamlens-ai/blob/main/docs/CLOUD_AI_SETUP.md"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
           >
             {t.footer.cloudSetup}
           </a>
@@ -38,7 +38,7 @@ export function Footer() {
             href="https://github.com/hafeezmt/dreamlens-ai/blob/main/docs/LOCAL_AI_SETUP.md"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
           >
             {t.footer.localSetup}
           </a>
@@ -46,7 +46,7 @@ export function Footer() {
             href="https://github.com/hafeezmt/dreamlens-ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg"
+            className="rounded-md underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
           >
             {t.footer.github}
           </a>
