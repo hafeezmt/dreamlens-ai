@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AnalysisResult } from "@/components/assistant/AnalysisResult";
 import { Footer } from "@/components/layout/Footer";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { OfflineBadge } from "@/components/layout/OfflineBadge";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { VoiceControls } from "@/components/voice/VoiceControls";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
@@ -255,5 +256,42 @@ describe("Footer", () => {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
+  });
+});
+
+describe("OfflineBadge", () => {
+  it("announces online and offline connection changes", () => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+
+    render(
+      <LanguageProvider>
+        <OfflineBadge />
+      </LanguageProvider>,
+    );
+
+    const badge = screen.getByRole("status");
+    expect(badge).toHaveTextContent(/online/i);
+    expect(badge).toHaveAttribute("aria-live", "polite");
+
+    act(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        value: false,
+      });
+      window.dispatchEvent(new Event("offline"));
+    });
+    expect(badge).toHaveTextContent(/offline/i);
+
+    act(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        value: true,
+      });
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(badge).toHaveTextContent(/online/i);
   });
 });
