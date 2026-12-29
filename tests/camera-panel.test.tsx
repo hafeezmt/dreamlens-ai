@@ -12,7 +12,10 @@ const cameraMocks = vi.hoisted(() => ({
   start: vi.fn(),
   stop: vi.fn(),
   switchCamera: vi.fn(),
+  toggleTorch: vi.fn(),
   facingMode: "environment" as "environment" | "user",
+  torchSupported: true,
+  torchOn: false,
 }));
 
 vi.mock("@/hooks/useCamera", () => ({
@@ -21,9 +24,12 @@ vi.mock("@/hooks/useCamera", () => ({
     errorKey: null,
     facingMode: cameraMocks.facingMode,
     hasMultipleCameras: true,
+    torchSupported: cameraMocks.torchSupported,
+    torchOn: cameraMocks.torchOn,
     start: cameraMocks.start,
     stop: cameraMocks.stop,
     switchCamera: cameraMocks.switchCamera,
+    toggleTorch: cameraMocks.toggleTorch,
   }),
 }));
 
@@ -218,5 +224,13 @@ describe("CameraPanel", () => {
     });
 
     expect(onCapture).toHaveBeenCalledWith(file);
+  });
+
+  it("toggles the camera flash when torch is supported", () => {
+    renderPanel();
+    const flashButton = screen.getByRole("button", { name: /turn flash on/i });
+    expect(flashButton).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(flashButton);
+    expect(cameraMocks.toggleTorch).toHaveBeenCalledOnce();
   });
 });

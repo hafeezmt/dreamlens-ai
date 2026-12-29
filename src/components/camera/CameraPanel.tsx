@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   CameraOff,
+  Flashlight,
   ImagePlus,
   Loader2,
   Pause,
@@ -334,6 +335,21 @@ export function CameraPanel({
               >
                 <SwitchCamera aria-hidden="true" className="size-5" />
                 <span className="hidden sm:inline">{t.camera.switch}</span>
+              </Button>
+            )}
+
+            {camera.torchSupported && (
+              <Button
+                variant="secondary"
+                size="lg"
+                className="flex-1"
+                aria-pressed={camera.torchOn}
+                onClick={() => {
+                  void camera.toggleTorch();
+                }}
+              >
+                <Flashlight aria-hidden="true" className="size-5" />
+                {camera.torchOn ? t.camera.flashOff : t.camera.flashOn}
               </Button>
             )}
 

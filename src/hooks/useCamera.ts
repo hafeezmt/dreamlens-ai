@@ -19,6 +19,8 @@ export interface CameraState {
   errorKey: CameraErrorKey | null;
   facingMode: FacingMode;
   hasMultipleCameras: boolean;
+  torchSupported: boolean;
+  torchOn: boolean;
 }
 
 export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
@@ -27,14 +29,18 @@ export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
     errorKey: null,
     facingMode: "environment",
     hasMultipleCameras: false,
+    torchSupported: false,
+    torchOn: false,
   });
   const streamRef = useRef<MediaStream | null>(null);
   const requestIdRef = useRef(0);
   const mountedRef = useRef(true);
   const facingRef = useRef<FacingMode>("environment");
+  const torchOnRef = useRef(false);
 
   const stop = useCallback(() => {
     requestIdRef.current += 1;
+    torchOnRef.current = false;
     stopStream(streamRef.current);
     streamRef.current = null;
     if (videoRef.current) {
@@ -45,6 +51,8 @@ export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
         ...current,
         status: "idle",
         errorKey: null,
+        torchSupported: false,
+        torchOn: false,
       }));
     }
   }, [videoRef]);
@@ -123,12 +131,32 @@ export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
           return;
         }
 
+        const track =
+          typeof stream.getVideoTracks === "function"
+            ? stream.getVideoTracks()[0]
+            : stream.getTracks?.()[0];
+        let torchSupported = false;
+        try {
+          const capabilities =
+            track && typeof track.getCapabilities === "function"
+              ? (track.getCapabilities() as MediaTrackCapabilities & {
+                  torch?: boolean;
+                })
+              : null;
+          torchSupported = Boolean(capabilities?.torch);
+        } catch {
+          torchSupported = false;
+        }
+        torchOnRef.current = false;
+
         setState((current) => ({
           ...current,
           status: "active",
           errorKey: null,
           facingMode: facing,
           hasMultipleCameras,
+          torchSupported,
+          torchOn: false,
         }));
       } catch (error) {
         if (!mountedRef.current || requestId !== requestIdRef.current) {
@@ -170,10 +198,34 @@ export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
     };
   }, [videoRef]);
 
+  const toggleTorch = useCallback(async () => {
+    const stream = streamRef.current;
+    const track =
+      stream && typeof stream.getVideoTracks === "function"
+        ? stream.getVideoTracks()[0]
+        : stream?.getTracks?.()[0];
+    if (!track || typeof track.applyConstraints !== "function") {
+      return;
+    }
+    const next = !torchOnRef.current;
+    try {
+      await track.applyConstraints({
+        advanced: [{ torch: next } as MediaTrackConstraintSet],
+      });
+      torchOnRef.current = next;
+      if (mountedRef.current) {
+        setState((current) => ({ ...current, torchOn: next }));
+      }
+    } catch {
+      // Ignore if the browser or hardware rejects torch constraints.
+    }
+  }, []);
+
   return {
     ...state,
     start,
     stop,
     switchCamera,
+    toggleTorch,
   };
 }

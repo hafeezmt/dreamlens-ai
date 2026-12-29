@@ -66,6 +66,8 @@ export const en = {
     describing: "Describing…",
     capturing: "Capturing…",
     switch: "Switch camera",
+    flashOn: "Turn flash on",
+    flashOff: "Turn flash off",
     previewLabel: "Live camera preview",
     photoLabel: "Captured photo",
     unsupported:
@@ -399,6 +401,8 @@ export const ha: Dictionary = {
     describing: "Ana bayyanawa…",
     capturing: "Ana ɗaukar hoto…",
     switch: "Canja kamara",
+    flashOn: "Kunna fitila",
+    flashOff: "Kashe fitila",
     previewLabel: "Kallon kai tsaye na kamara",
     photoLabel: "Hoton da aka ɗauka",
     unsupported:
