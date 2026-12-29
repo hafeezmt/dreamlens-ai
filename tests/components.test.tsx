@@ -6,6 +6,7 @@ import { AnalysisResult } from "@/components/assistant/AnalysisResult";
 import { Footer } from "@/components/layout/Footer";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { OfflineBadge } from "@/components/layout/OfflineBadge";
+import { OfflineNotice } from "@/components/pwa/OfflineNotice";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { VoiceControls } from "@/components/voice/VoiceControls";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
@@ -293,5 +294,44 @@ describe("OfflineBadge", () => {
       window.dispatchEvent(new Event("online"));
     });
     expect(badge).toHaveTextContent(/online/i);
+  });
+});
+
+describe("OfflineNotice", () => {
+  it("renders a live status banner only when the browser is offline", () => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+
+    render(
+      <LanguageProvider>
+        <OfflineNotice />
+      </LanguageProvider>,
+    );
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    act(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        value: false,
+      });
+      window.dispatchEvent(new Event("offline"));
+    });
+
+    const banner = screen.getByRole("status");
+    expect(banner).toHaveAttribute("aria-live", "polite");
+    expect(banner).toHaveTextContent(/you are offline/i);
+
+    act(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        value: true,
+      });
+      window.dispatchEvent(new Event("online"));
+    });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
