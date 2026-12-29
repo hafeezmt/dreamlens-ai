@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Check,
   Cloud,
   Copy,
   Cpu,
@@ -214,7 +215,11 @@ export function AnalysisResult({
                     void copyDescription();
                   }}
                 >
-                  <Copy aria-hidden="true" className="size-4" />
+                  {copyStatus === "copied" ? (
+                    <Check aria-hidden="true" className="size-4 text-success" />
+                  ) : (
+                    <Copy aria-hidden="true" className="size-4" />
+                  )}
                   {copyStatus === "copied"
                     ? t.analysis.copied
                     : t.analysis.copy}
