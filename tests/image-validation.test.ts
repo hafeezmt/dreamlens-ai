@@ -71,4 +71,9 @@ describe("validateImage", () => {
   it("defaults to an 8 MB limit", () => {
     expect(MAX_IMAGE_BYTES).toBe(8 * 1024 * 1024);
   });
+
+  it("normalizes uppercase and parameterized MIME types", () => {
+    const result = validateImage(JPEG, "IMAGE/JPEG; charset=binary");
+    expect(result).toMatchObject({ ok: true, image: { mimeType: "image/jpeg" } });
+  });
 });

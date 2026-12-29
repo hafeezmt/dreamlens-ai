@@ -45,7 +45,8 @@ export function isAcceptedImageType(
   value: string,
   allowedTypes: readonly string[] = ACCEPTED_IMAGE_TYPES,
 ): value is AcceptedImageType {
-  return allowedTypes.includes(value);
+  const normalized = value.split(";")[0].trim().toLowerCase();
+  return allowedTypes.includes(normalized);
 }
 
 function startsWith(bytes: Uint8Array, signature: number[]): boolean {
