@@ -228,6 +228,10 @@ describe("Assistant capture flow", () => {
         screen.getAllByText(/too many requests were sent/i).length,
       ).toBeGreaterThan(0),
     );
+    const errorBadge = screen.getByText("Photo not described", {
+      selector: "span",
+    });
+    expect(errorBadge.className).toContain("text-danger");
     expect(screen.getByText(/try again in 12 seconds/i)).toBeInTheDocument();
     expect(screen.queryByText(/description ready/i)).not.toBeInTheDocument();
   });

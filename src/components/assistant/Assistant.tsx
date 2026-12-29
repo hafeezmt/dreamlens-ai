@@ -282,6 +282,13 @@ export function Assistant() {
         : t.photo.readyTitle;
   const analysisFinished =
     analysisState === "success" || analysisState === "error";
+  const photoBadgeTone = !photo
+    ? "neutral"
+    : analysisState === "error"
+      ? "danger"
+      : analysisState === "loading"
+        ? "accent"
+        : "success";
 
   return (
     <section
@@ -358,7 +365,7 @@ export function Assistant() {
               <Camera aria-hidden="true" className="size-5 text-accent" />
               {t.camera.heading}
             </h2>
-            <Badge tone={photo ? "success" : "neutral"}>
+            <Badge tone={photoBadgeTone}>
               {photo ? photoTitle : t.status.cameraOff}
             </Badge>
           </CardHeader>
