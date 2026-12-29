@@ -7,12 +7,12 @@ export function Footer() {
 
   return (
     <footer className="border-t border-line bg-panel/40">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:px-6">
-        <p className="font-medium text-fg">{t.footer.builtFor}</p>
-        <p>{t.footer.disclaimer}</p>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:px-6 md:py-8">
+        <p className="hidden font-medium text-fg md:block">{t.footer.builtFor}</p>
+        <p className="hidden md:block">{t.footer.disclaimer}</p>
         <nav
           aria-label={t.footer.resources}
-          className="mt-2 flex flex-wrap gap-x-5 gap-y-2"
+          className="mt-2 hidden flex-wrap gap-x-5 gap-y-2 md:flex"
         >
           <a
             href="#how-it-works"

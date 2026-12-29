@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
-  Cloud,
-  Cpu,
   Info,
   Loader2,
   RotateCcw,
@@ -49,9 +47,6 @@ export function Assistant() {
   const online = useOnlineStatus();
   const local = useLocalModel();
   const [cloudConfigured, setCloudConfigured] = useState<boolean | null>(null);
-  const [cloudSupportsImages, setCloudSupportsImages] = useState<
-    boolean | null
-  >(null);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
   const [analysisState, setAnalysisState] = useState<AnalysisState>("idle");
@@ -75,11 +70,6 @@ export function Assistant() {
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: AIStatusResponse | null) => {
         setCloudConfigured(payload?.cloudConfigured === true);
-        setCloudSupportsImages(
-          typeof payload?.cloudModelSupportsImages === "boolean"
-            ? payload.cloudModelSupportsImages
-            : null,
-        );
       })
       .catch(() => {
         setCloudConfigured(null);
@@ -303,46 +293,6 @@ export function Assistant() {
         {announcement}
       </p>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <Badge tone={online ? "success" : "warning"}>
-          {online ? t.status.online : t.status.offline}
-        </Badge>
-        {cloudConfigured !== null && (
-          <Badge tone={cloudConfigured ? "accent" : "warning"}>
-            <Cloud aria-hidden="true" className="size-3.5" />
-            {cloudConfigured
-              ? cloudSupportsImages === false
-                ? t.status.cloudModelUnsupported
-                : t.status.cloudAvailable
-              : t.status.cloudUnavailable}
-          </Badge>
-        )}
-        {local.status.state === "ready" && (
-          <Badge tone="success">
-            <Cpu aria-hidden="true" className="size-3.5" />
-            {t.status.localAvailable}
-          </Badge>
-        )}
-        {local.status.state === "installed" && (
-          <Badge tone="accent">
-            <Cpu aria-hidden="true" className="size-3.5" />
-            {t.status.localInstalled}
-          </Badge>
-        )}
-        {local.status.state === "loading" && (
-          <Badge tone="accent">
-            <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
-            {t.status.localLoading}
-          </Badge>
-        )}
-        {local.status.state === "unsupported" && (
-          <Badge tone="warning">
-            <Cpu aria-hidden="true" className="size-3.5" />
-            {t.status.localUnsupported}
-          </Badge>
-        )}
-      </div>
-
       {showSetupNotice && (
         <div className="mb-5 flex items-start gap-3 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3">
           <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warn" />
@@ -474,7 +424,7 @@ export function Assistant() {
         />
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 hidden md:block">
         <LocalModelPanel />
       </div>
 
