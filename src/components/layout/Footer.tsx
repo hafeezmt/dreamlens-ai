@@ -6,13 +6,13 @@ export function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-line bg-panel/40">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:px-6 md:py-8">
-        <p className="hidden font-medium text-fg md:block">{t.footer.builtFor}</p>
-        <p className="hidden md:block">{t.footer.disclaimer}</p>
+    <footer className="border-t border-line bg-panel/30">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:px-6 md:py-10">
+        <p className="font-medium text-fg">{t.footer.builtFor}</p>
+        <p className="max-w-3xl leading-relaxed">{t.footer.disclaimer}</p>
         <nav
           aria-label={t.footer.resources}
-          className="mt-2 hidden flex-wrap gap-x-5 gap-y-2 md:flex"
+          className="mt-1 flex flex-wrap gap-x-5 gap-y-2"
         >
           <a
             href="#how-it-works"
@@ -51,7 +51,7 @@ export function Footer() {
             {t.footer.github}
           </a>
         </nav>
-        <p className="mt-2">
+        <p className="mt-2 text-muted/90">
           © 2026 {t.brand.name}
         </p>
       </div>
