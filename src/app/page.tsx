@@ -11,10 +11,8 @@ export default function Home() {
       <OfflineNotice />
       <Hero />
       <Assistant />
-      <div className="hidden md:block">
-        <HowItWorks />
-        <PrivacySection />
-      </div>
+      <HowItWorks />
+      <PrivacySection />
     </AppShell>
   );
 }
