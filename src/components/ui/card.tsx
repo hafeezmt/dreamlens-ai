@@ -7,7 +7,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-line bg-panel/90 shadow-2xl shadow-black/30",
+        "rounded-2xl border border-line/90 bg-panel/90 shadow-2xl shadow-black/25 backdrop-blur-sm",
         className,
       )}
       {...props}
@@ -19,7 +19,7 @@ export function CardHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("border-b border-line px-5 py-4 sm:px-6", className)} {...props} />;
+  return <div className={cn("border-b border-line/80 px-5 py-4 sm:px-6", className)} {...props} />;
 }
 
 export function CardContent({
