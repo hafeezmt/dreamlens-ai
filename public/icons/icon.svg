@@ -1,8 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DreamLens AI">
-  <rect width="512" height="512" rx="112" fill="#0b1526"/>
-  <circle cx="256" cy="256" r="188" fill="#101d33"/>
-  <path d="M112 256c44-74 100-111 144-111s100 37 144 111c-44 74-100 111-144 111s-100-37-144-111Z" fill="none" stroke="#8ab6ff" stroke-width="22" stroke-linejoin="round"/>
-  <circle cx="256" cy="256" r="58" fill="#8ab6ff"/>
-  <circle cx="278" cy="234" r="16" fill="#0b1526"/>
-  <path d="M96 350c26 26 58 40 96 42M320 392c38-2 70-16 96-42M104 404c40 30 92 46 152 46s112-16 152-46" fill="none" stroke="#2f6fe4" stroke-width="20" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17345f"/>
+      <stop offset="100%" stop-color="#0b1628"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a9d0ff"/>
+      <stop offset="100%" stop-color="#4f8dff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#2a5ea8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#10203a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="112" fill="none" stroke="#8ab6ff" stroke-opacity="0.18" stroke-width="4"/>
+  <circle cx="256" cy="256" r="196" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="176" fill="#10243f" fill-opacity="0.9"/>
+  <path d="M108 256c44-74 100-111 148-111s104 37 148 111c-44 74-100 111-148 111S152 330 108 256Z" fill="none" stroke="url(#accent)" stroke-width="20" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="58" fill="url(#accent)"/>
+  <circle cx="278" cy="234" r="16" fill="#eef6ff" fill-opacity="0.95"/>
+  <path d="M352 198c18 17 28 36 28 58s-10 41-28 58M392 162c28 27 44 58 44 94s-16 67-44 94" fill="none" stroke="#6fa6ff" stroke-width="18" stroke-linecap="round"/>
 </svg>

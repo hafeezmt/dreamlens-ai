@@ -12,14 +12,14 @@ export function Header() {
   const { t } = useLanguage();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-ink/80 backdrop-blur-xl supports-[backdrop-filter]:bg-ink/70">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
+          className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
           aria-label={`${t.brand.name} — ${t.brand.tagline}`}
         >
-          <BrandMark />
+          <BrandMark className="size-10 transition-transform duration-200 group-hover:scale-[1.03]" />
           <span className="flex flex-col">
             <span className="text-lg font-bold tracking-tight text-fg">
               {t.brand.name}
@@ -28,7 +28,7 @@ export function Header() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <OfflineBadge />
           <InstallPrompt />
           <LanguageSelector />
