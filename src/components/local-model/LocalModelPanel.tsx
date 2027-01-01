@@ -190,7 +190,7 @@ export function LocalModelPanel() {
           </div>
         </dl>
 
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="rounded-xl border border-line/70 bg-panel-2/40 px-4 py-3 text-sm leading-relaxed text-muted">
           {t.localModel.noAutoDownload} {t.localModel.englishOnly}
         </p>
 
