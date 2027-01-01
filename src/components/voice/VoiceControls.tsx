@@ -107,7 +107,7 @@ export function VoiceControls({
             : t.voice.autoSpeakOn;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-panel-2/60 p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line/90 bg-panel-2/70 p-4 shadow-inner shadow-black/10">
       <h3 className="text-base font-semibold text-fg">{t.voice.heading}</h3>
 
       <label className="flex cursor-pointer items-start gap-3 rounded-lg p-1">

@@ -237,7 +237,7 @@ export function AnalysisResult({
                   {t.analysis.localEnglishOnly}
                 </p>
               )}
-              <p className="text-sm text-muted">
+              <p className="text-sm leading-relaxed text-muted">
                 {analysis.provider === "local"
                   ? t.analysis.localNotice
                   : t.analysis.cloudNotice}
