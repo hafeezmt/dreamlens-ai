@@ -237,11 +237,11 @@ export function CameraPanel({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex flex-col gap-4 rounded-xl transition-colors ${
-        isDragging ? "ring-2 ring-accent/70 bg-accent/5" : ""
+      className={`flex flex-col gap-4 rounded-2xl transition-colors ${
+        isDragging ? "bg-accent/5 ring-2 ring-accent/70 ring-offset-2 ring-offset-panel" : ""
       }`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-black">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-black shadow-inner shadow-black/40">
         <video
           ref={videoRef}
           muted
@@ -256,9 +256,11 @@ export function CameraPanel({
         </video>
 
         {!isActive && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-panel-2/80 px-6 text-center">
-            <Camera aria-hidden="true" className="size-10 text-muted" />
-            <p className="max-w-xs text-sm text-muted">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-panel-2/85 to-ink/90 px-6 text-center">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-accent/10 ring-1 ring-accent/20">
+              <Camera aria-hidden="true" className="size-7 text-accent" />
+            </div>
+            <p className="max-w-xs text-sm leading-relaxed text-muted">
               {isStarting ? t.camera.starting : t.camera.previewLabel}
             </p>
           </div>
