@@ -322,7 +322,7 @@ export function Assistant() {
           <CardContent>
             {photo ? (
               <div className="flex flex-col gap-4">
-                <div className="overflow-hidden rounded-xl border border-line bg-black">
+                <div className="overflow-hidden rounded-2xl border border-line bg-black shadow-inner shadow-black/40">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.url}
@@ -334,7 +334,7 @@ export function Assistant() {
                   <h3 className="text-lg font-semibold text-fg">
                     {photoTitle}
                   </h3>
-                  <p className="mt-1 text-base text-muted">
+                  <p className="mt-1 text-base leading-relaxed text-muted">
                     {analysisState === "success"
                       ? t.photo.describedText
                       : analysisState === "error"
