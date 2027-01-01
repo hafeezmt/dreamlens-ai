@@ -32,7 +32,7 @@ export function LanguageSelector() {
         id="language-select"
         value={language}
         onChange={handleChange}
-        className="min-h-11 rounded-xl border border-line bg-panel-2 px-3 pr-8 text-base font-medium text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+        className="min-h-11 rounded-xl border border-line bg-panel-2/90 px-3 pr-8 text-sm font-medium text-fg shadow-sm shadow-black/10 transition-colors hover:border-accent/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:text-base"
       >
         {LANGUAGES.map((code) => (
           <option key={code} value={code}>

@@ -44,6 +44,8 @@ export function InstallPrompt() {
     <Button
       variant="secondary"
       size="md"
+      aria-label={t.install.action}
+      className="shadow-sm shadow-black/10"
       onClick={() => {
         const event = promptEvent;
         setPromptEvent(null);
